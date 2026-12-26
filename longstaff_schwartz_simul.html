@@ -205,4 +205,4 @@ const sv=$('tree');['mouseover','click','focusin'].forEach(k=>sv.addEventListene
 const hide=()=>$('tip').style.display='none';sv.addEventListener('mouseleave',hide);addEventListener('scroll',hide);document.addEventListener('click',e=>{if(!e.target.closest('#tree'))hide()});
 $('back').onclick=()=>{if(m&&cur>0){cur--;draw()}};$('all').onclick=()=>{if(m){cur=0;draw()}};$('reset').onclick=build;$('seed').onclick=()=>{seed++;build()};
 document.querySelectorAll('.ctl input,.ctl select').forEach(e=>e.onchange=build);build();
-</script><script src="/site-navbar.js"></script></body></html>
+</script><script src="./site-navbar.js"></script></body></html>

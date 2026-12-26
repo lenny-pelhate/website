@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cash-and-Carry Treasury Futures</title>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<style>
+:root{--navy:#191970;--blue:#315cfd;--green:#23823f;--red:#b92d2d;--ink:#17202a;--line:#ccd6df;--bg:#f4f6f8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 Arial,sans-serif}
+nav.toc{position:fixed;left:16px;top:58px;width:245px;max-height:calc(100vh - 74px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;z-index:5}
+nav.toc h2{margin:0 0 8px;color:var(--navy);font-size:18px}
+nav.toc b{display:block;margin-top:10px;color:var(--navy)}
+nav.toc a{display:block;color:#294179;text-decoration:none;font-size:14px;padding:3px 0}
+nav.toc a:hover{text-decoration:underline}
+main{margin-left:280px;max-width:1180px;padding:26px 36px 70px}
+h1,h2,h3{color:var(--navy)}h1{margin-top:0;border-bottom:3px solid var(--navy);padding-bottom:8px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;margin:18px 0;box-shadow:0 3px 10px rgba(0,0,0,.04)}
+.lead{font-size:18px}.formula{background:#f7f9fc;border-left:4px solid var(--blue);padding:10px 14px;margin:12px 0}
+.note{background:#fff8ee;border-left:4px solid #e67e22;padding:11px 14px}.warning{background:#fff1f1;border-left:4px solid var(--red);padding:11px 14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px;margin:12px 0}
+label{display:flex;flex-direction:column;font-weight:bold;color:#35465a}
+input,select,button{font:inherit;padding:7px;border:1px solid #aab6c2;border-radius:5px}button{background:var(--navy);color:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid var(--line);padding:8px;text-align:center}th{background:#eef2f7;color:var(--navy)}
+.best{background:#eaf7ef;font-weight:bold}
+details.derivation{border:1px solid var(--line);border-radius:8px;margin:12px 0;background:#fbfcfe}
+details.derivation summary{cursor:pointer;color:var(--navy);font-weight:bold;padding:10px 14px}
+.derivation-body{border-top:1px solid var(--line);padding:4px 14px 12px}
+canvas{width:100%;height:390px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.bloomberg-screen{border:2px solid #111;background:#151515;color:#f3f3f3;border-radius:6px;padding:10px;font-family:"Courier New",monospace;overflow-x:auto}
+.bloomberg-screen .title{background:#f5a000;color:#111;font-weight:bold;padding:7px 10px;letter-spacing:.5px}
+.bloomberg-screen table{border-collapse:collapse;margin:8px 0;color:#f3f3f3}
+.bloomberg-screen th{background:#202020;border:1px solid #555;color:#ffd447;text-align:center}
+.bloomberg-screen td{border:1px solid #555;text-align:right}
+.bloomberg-screen td:first-child{text-align:left}
+.bloomberg-screen .ctd{background:#133c24;color:#79e2a2}
+.bloomberg-screen .yellow{color:#ffd447}.bloomberg-screen .cyan{color:#79d7ff}
+.diagram{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+@media(max-width:900px){nav.toc{position:static;width:auto;margin:12px;max-height:none}main{margin:0;padding:18px}.grid2,.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="toc">
+<h2>Cash-and-Carry</h2>
+<b>Concept</b>
+<a href="#strategy">Strategy and replication</a>
+<a href="#carry">Carry and repo financing</a>
+<a href="#formula">Implied repo and arbitrage</a>
+<b>Bond futures</b>
+<a href="#cf">Conversion factors</a>
+<a href="#ctd">Cheapest to deliver</a>
+<a href="#options">Short delivery options</a>
+<a href="#dlv">Bloomberg DLV</a>
+<b>Application</b>
+<a href="#calculator">Interactive CTD calculator</a>
+<a href="#workflow">Trading workflow</a>
+</nav>
+<main>
+<p style="color:#b92d2d;font-size:24px;font-weight:bold;text-align:center;margin:0 0 18px;">To Be Completed</p>
+<h1>Cash-and-Carry on Government Bond Futures</h1>
+<p class="lead">A Treasury or sovereign bond futures contract is a claim on one of several eligible deliverable bonds. The cash-and-carry trader constructs a replicating position using a cash bond, repo financing, and a short futures hedge. The resulting relative value identifies both implied repo and the cheapest-to-deliver bond.</p>
+
+<section id="strategy">
+<h2>1. Cash-and-carry strategy</h2>
+<p>A basic cash-and-carry trade buys a deliverable cash bond and finances it in repo until the futures delivery date. It simultaneously sells the futures contract. At delivery, the short cash-bond position is converted into the futures invoice and the trade is exited.</p>
+<svg class="diagram" viewBox="0 0 980 260" role="img" aria-label="Cash and carry transaction diagram">
+<rect x="0" y="0" width="980" height="260" fill="#fff" stroke="#ccd6df"/>
+<g text-anchor="middle" font-family="Arial" font-size="16">
+<rect x="40" y="75" width="210" height="110" rx="8" fill="#eef4ff" stroke="#315cfd"/>
+<text x="145" y="115" fill="#191970" font-weight="bold">Buy cash bond</text>
+<text x="145" y="145" fill="#333">dirty price</text>
+
+<rect x="385" y="75" width="210" height="110" rx="8" fill="#fff8ee" stroke="#e67e22"/>
+<text x="490" y="115" fill="#191970" font-weight="bold">Repo finance</text>
+<text x="490" y="145" fill="#333">borrow against bond</text>
+
+<rect x="730" y="75" width="210" height="110" rx="8" fill="#f4edf7" stroke="#7a4f87"/>
+<text x="835" y="115" fill="#191970" font-weight="bold">Sell futures</text>
+<text x="835" y="145" fill="#333">hedge delivery</text>
+
+<line x1="250" y1="130" x2="385" y2="130" stroke="#555" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="595" y1="130" x2="730" y2="130" stroke="#555" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="490" y="220" fill="#555">At delivery: deliver bond, receive invoice amount, repay repo</text>
+</g>
+</svg>
+<p>Let \(P_D(t)\) be the dirty bond price, \(F(t,T)\) the futures price, \(CF_i\) the conversion factor for deliverable bond \(i\), and \(A_i(T)\) the accrued interest in the invoice settlement convention.</p>
+<div class="formula">\[
+\text{Invoice value}
+=CF_i\,F(t,T)+AI_i(T).
+\]</div>
+<p>The conversion factor is a contract-defined number that converts the futures price into an invoice equivalent for a standardized coupon and maturity. It does not make two bonds economically identical.</p>
+<details class="derivation">
+<summary>Detailed replication argument</summary>
+<div class="derivation-body">
+<p>Suppose the holder buys one unit of face amount of bond \(i\). It finances the dirty value \(P^D_i(t)\) and enters one short futures position. At the delivery date \(T\), the bond is delivered for</p>
+<div class="formula">\[
+\text{Cash in}=CF_iF(T,T)+AI_i(T).
+\]</div>
+<p>If the futures position is marked to the settlement price \(F(t,T)\) and converges to the delivered bond value at delivery, the net cash flow is</p>
+<div class="formula">\[
+\Pi_i(t,T)
+=CF_iF(t,T)+AI_i(T)
+-P^D_i(t)
+-\text{repo carry}_i(t,T)
++\text{coupon receipts reinvested}_i.
+\]</div>
+<p>A cash-and-carry arbitrage has \(\Pi&gt;0\). The trader buys the bond, finances it in repo, shorts futures, and delivers at expiry. A reverse-cash-and-carry trade sells the bond or enters a matched borrow, buys futures, and exits for the opposite sign.</p>
+</div>
+</details>
+</section>
+
+<section id="carry">
+<h2>2. Carry, repo, and financing</h2>
+<p>The cost of carry is the difference between repo financing and coupon income. For a bond held from \(t\) to \(T\), the forward dirty value is approximately</p>
+<div class="formula">\[
+P^D_{\rm carry}(T)
+=P^D(t)e^{r_{\rm repo}(T-t)}
+-PV\bigl(\text{coupons paid before }T\bigr)
++\text{rebate/financing adjustments}.
+\]</div>
+<p>The repo rate is the annualized financing cost paid to fund the bond purchase. The specialness of a bond reduces the repo expense because the lender can borrow or lend the bond in a high-demand market.</p>
+<div class="grid2">
+<div class="formula"><b>General repo</b><br>\[
+\text{Repo interest}=P^D(t)\big(e^{rT}-1).
+\]</div>
+<div class="formula"><b>Special repo</b><br>\[
+r_{\rm special}=r_{\rm GC}-\text{specialness}.
+\]</div>
+</div>
+<p><b>General collateral repo</b> is financed near the prevailing GC rate. A <b>special bond</b> trades at a lower repo rate because it is scarce in the securities-lending market.</p>
+</section>
+
+<section id="formula">
+<h2>3. Implied repo rate and no-arbitrage relation</h2>
+<p>Ignoring coupon timing and accrued interest initially, the theoretical futures invoice for bond \(i\) satisfies</p>
+<div class="formula">\[
+F_i^{\rm theoretical}
+=
+\frac{P^D_i(t)e^{r_{\rm repo}(T-t)}}{CF_i}.
+\]</div>
+<p>This says that the futures invoice must cover the bond purchase plus financing. In a coupon-paying case, coupon income is subtracted from the financed dirty cost:</p>
+<div class="formula">\[
+F_i^{\rm theoretical}
+=
+\frac{
+P^D_i(t)e^{r_{\rm repo}(T-t)}
+-C_i(t,T)
+}{
+CF_i
+}.
+\]</div>
+<p>Here \(C_i(t,T)\) is the forward value of coupons received before delivery, reinvested at the relevant financing or investment rate.</p>
+<h3>Implied repo rate</h3>
+<p>Given the market futures quote \(F\), dirty cash price \(P^D\), conversion factor \(CF_i\), and net coupon carry \(C_i\), the implied repo rate for bond \(i\) is</p>
+<div class="formula">\[
+r_{\rm implied}
+=
+\frac1{T-t}
+\log\left(
+\frac{CF_iF+C_i}{P^D_i(t)}
+\right).
+\]</div>
+<p>A <b>high implied repo</b> relative to the available financing market suggests the cash bond is expensive to carry or the futures contract is cheap. A bond with an implied repo below its financing opportunity may be especially desirable because the trade can fund the position cheaply.</p>
+<details class="derivation">
+<summary>Derivation of the implied repo formula</summary>
+<div class="derivation-body">
+<p>At trade inception, the cash leg requires \(P^D(t)\). At delivery, the invoice and carried coupons provide \(CF_iF+C_i\). Equating the forward value of the purchase with the forward receipts gives</p>
+<div class="formula">\[
+P^D(t)e^{r_{\rm implied}(T-t)}
+=CF_iF+C_i.
+\]</div>
+<p>Taking the logarithm and dividing by \(T-t\) gives</p>
+<div class="formula">\[
+r_{\rm implied}
+=
+\frac1{T-t}
+\ln\left(
+\frac{CF_iF+C_i}{P^D(t)}
+\right).
+\]</div>
+</div></details>
+</section>
+
+<section id="cf">
+<h2>4. Conversion factor</h2>
+<p>The conversion factor \(CF_i\) makes a bond's coupon and maturity comparable to the contract's notional coupon. It is fixed by contract convention and is not a market discount.</p>
+<div class="formula">\[
+\text{Invoice}=
+CF_i \times \text{Futures settlement price}
++\text{accrued interest}.
+\]</div>
+<p>Without conversion factors, the exchange would need a separate futures price for every deliverable bond. With \(CF_i\), all eligible bonds are assigned an invoice equivalent.</p>
+<h3>Net basis</h3>
+<p>A common bond-futures relative-value metric is</p>
+<div class="formula">\[
+\text{Net basis}_i
+=
+P^D_i-CF_iF
+-\text{carry to delivery}.
+\]</div>
+<p>The sign convention varies by desk. The economic rule is to minimize the cost of acquiring the bond, financing it, receiving coupons, and delivering it for the invoice amount.</p>
+</section>
+
+<section id="ctd">
+<h2>5. Cheapest-to-deliver bond</h2>
+<p>The CTD is the eligible bond that is cheapest for the short holder to deliver. It is not always the bond with the lowest yield or lowest duration.</p>
+<p>The short futures position chooses among deliverable bonds \(i\) based on</p>
+<div class="formula">\[
+\text{Cost}_i
+=P^D_i+\text{carry}_i
+-\bigl(CF_iF+AI_i\bigr).
+\]</div>
+<p>The lowest cost bond is the CTD, subject to special settlement rules and delivery timing.</p>
+<table>
+<thead><tr><th>Bond</th><th>Clean price</th><th>CF</th><th>Invoice at 118.5</th><th>Net cost</th></tr></thead>
+<tbody>
+<tr><td>2.25% 2031</td><td>98.20</td><td>0.842</td><td>99.78</td><td>+0.08</td></tr>
+<tr class="best"><td>2.75% 2033</td><td>101.40</td><td>0.901</td><td>106.77</td><td>-0.54</td></tr>
+<tr><td>3.00% 2034</td><td>103.10</td><td>0.934</td><td>110.68</td><td>+0.31</td></tr>
+</tbody>
+</table>
+<p>The table is illustrative; actual bonds use yield-based invoice and accrued-interest conventions. In production, the CTD can change when yields, repo rates, coupon carry, or the futures settlement level changes.</p>
+</section>
+
+<section id="options">
+<h2>6. Delivery options: quality, timing, and wildcard</h2>
+<p>A bond futures contract gives the short holder more than a choice of CTD. It is a package of delivery options.</p>
+<h3>Quality option</h3>
+<p>The short can deliver any bond in the eligible basket. For the delivery basket, the short compares</p>
+<div class="formula">\[
+P^D_i-CF_iF-AI_i.
+\]</div>
+<p>This is why bond futures are not a forward on only one security. The short holds the right to deliver the least expensive eligible bond.</p>
+<h3>Timing option</h3>
+<p>The short can deliver on several delivery days, so the future settlement date is not always a single known state. Carry and accrued interest determine whether earlier or later delivery is valuable.</p>
+<h3>Wildcard option</h3>
+<p>The wildcard option allows the short to choose delivery after observing intraday market information. Contract-specific rules determine the notice window, invoice futures price, and settlement convention. If cash bond prices fall after the futures close, the short can potentially use that move under the contract's timing mechanics.</p>
+<h3>End-of-day / delivery notice</h3>
+<p>The short also controls its notice and delivery sequence under the exchange rules. The time value of these options is embedded in the futures basis and expected CTD.</p>
+<div class="warning"><b>Contract-specific risk:</b> delivery months, notice deadlines, wildcard windows, invoicing prices, and eligible-bond baskets differ between Treasury, Bund, Gilt, and other futures. The option treatment must follow the exchange specification.</div>
+</section>
+
+<section id="dlv">
+<h2>7. Bloomberg DLV: illustrative deliverable-bond screen</h2>
+<p>The Bloomberg <code>DLV</code> function is used to inspect deliverable bonds, conversion factors, implied repo, net basis, and the likely CTD. The panel below is an illustrative reconstruction of the information categories, not a live Bloomberg terminal screenshot or licensed Bloomberg output.</p>
+<div class="bloomberg-screen">
+<div class="title">DLV &lt;GO&gt; — ILLUSTRATIVE FUTURES DELIVERY ANALYSIS</div>
+<table>
+<thead><tr><th>Bond</th><th>Clean Px</th><th>Gross Basis</th><th>CF</th><th>Implied Repo</th><th>Net Basis</th><th>Status</th></tr></thead>
+<tbody>
+<tr class="ctd"><td>2.750 15-Nov-33</td><td>101.40</td><td>-1.12</td><td>0.901</td><td><span class="cyan">4.20%</span></td><td><span class="yellow">-0.54</span></td><td>CTD</td></tr>
+<tr><td>2.250 15-May-31</td><td>98.20</td><td>-0.36</td><td>0.842</td><td>4.05%</td><td>+0.08</td><td>Deliverable</td></tr>
+<tr><td>3.000 15-Feb-34</td><td>103.10</td><td>+0.20</td><td>0.934</td><td>3.91%</td><td>+0.31</td><td>Deliverable</td></tr>
+</tbody>
+</table>
+<p><span class="yellow">Futures 118-16</span> | Settlement 06/18/2026 | CTD switch sensitivity: ON | Recovery/assumed repo: illustrative</p>
+</div>
+</section>
+
+<section id="calculator">
+<h2>8. Interactive implied repo and CTD calculator</h2>
+<p>Adjust the futures quote, clean prices, conversion factors, and repo assumptions. The table estimates gross and net carry on the same simplified model.</p>
+<div class="controls">
+<label>Futures clean quote<input id="futures" type="number" min="80" max="140" step="0.01" value="118.50"></label>
+<label>Repo / risk-free rate (%)<input id="repo" type="number" min="0" max="10" step="0.05" value="4.20"></label>
+<label>Time to delivery (years)<input id="years" type="number" min="0.1" max="5" step="0.1" value="0.5"></label>
+</div>
+<table>
+<thead><tr><th>Bond</th><th>Clean price</th><th>AI</th><th>CF</th><th>Implied repo</th><th>Net cost</th></tr></thead>
+<tbody id="bondRows"></tbody>
+</table>
+<canvas id="carryCanvas" role="img" aria-label="Carry and CTD comparison"></canvas>
+</section>
+
+<section id="workflow">
+<h2>9. Trading workflow</h2>
+<ol>
+<li><b>Build the eligible basket.</b> Filter by exchange rules, maturity, coupon, and settlement eligibility.</li>
+<li><b>Compute conversion factors.</b> Use the exact contract schedule, not an approximate market discount.</li>
+<li><b>Estimate carry.</b> Include repo specialness, coupons, coupon reinvestment, and accrued interest.</li>
+<li><b>Calculate the implied repo.</b> Compare the bond-level implied repo with real GC and special financing.</li>
+<li><b>Find the CTD.</b> Minimize the cost of net delivery under the available basket and contract assumptions.</li>
+<li><b>Value options.</b> Treat quality, timing, wildcard, and end-of-day notice as embedded delivery rights.</li>
+<li><b>Stress the switch.</b> Change yields and repo levels to find where a second bond becomes CTD.</li>
+</ol>
+<h3>Production pricing and settlement adjustments</h3>
+<p>The formulas isolate the core economics, but a production cash-and-carry engine must add several real-market adjustments:</p>
+<table>
+<thead><tr><th>Adjustment</th><th>Why it matters</th><th>Implementation rule</th></tr></thead>
+<tbody>
+<tr><td>Exact day counts</td><td>Repo, coupon, and accrued-interest calendars differ.</td><td>Apply ACT/ACT, ACT/360, ACT/365, or contract-specific conventions consistently.</td></tr>
+<tr><td>Settlement conventions</td><td>Cash and futures settle on different dates and calendars.</td><td>Map spot, forward, repo, invoice, and delivery dates precisely.</td></tr>
+<tr><td>Repo haircuts</td><td>The bond collateral can be larger than the repo cash loan.</td><td>Track cash borrowed, required initial margin, rehypothecation, and MTA rules.</td></tr>
+<tr><td>Coupons</td><td>A coupon is a real cash flow, not a carried theoretical value.</td><td>Discount or reinvest each coupon at the actual funding curve and add it to carry.</td></tr>
+<tr><td>Terminal accrued interest</td><td>The delivery invoice includes accrued interest on the delivered bond.</td><td>Use the exchange's coupon day-count and settlement-date convention.</td></tr>
+<tr><td>Financing term structure</td><td>The repo term structure can differ from the futures risk-free curve.</td><td>Use dated repo points or a term repo curve, not one flat repo rate.</td></tr>
+<tr><td>Delivery notice rules</td><td>The short controls the timing and process within exchange rules.</td><td>Encode notice windows, first/last delivery, wildcard, and settlement cutoffs.</td></tr>
+</tbody>
+</table>
+
+<h3>Variation margin and mark-to-market funding</h3>
+<p>The futures leg is marked to market daily. If the futures price rises, the short futures holder receives a negative MTM payment because the position lost value. If the futures price falls, the short receives a positive variation-margin credit.</p>
+<div class="formula">\[
+VM_t
+=
+M_t\left(F_t-F_{t-1}\right)
+\]
+for a contract with multiplier \(M_t\). The sign is opposite for a long futures position.
+</div>
+<p>The daily margin cash flows must be funded or reinvested at current rates. They also interact with the repo and cash-bond leg:</p>
+<div class="formula">\[
+\text{Futures MTM adjustment}
+=
+\sum_{j}
+D(0,t_j)
+M\left(F_{t_j}-F_{t_{j-1}}\right).
+\]</div>
+<p>If variation margin must be posted to the clearing house, positive margin calls are an extra financing need. The trader receives or pays interest on cash collateral depending on the clearing agent's collateral account and any variation-margin credit or debit.</p>
+
+<div class="grid2">
+<div class="formula"><b>Receive collateral</b><br>\[
+\text{Cash posted}=-VM,\quad
+\text{Funding benefit}=r_{\rm collateral}\times VM.
+\]</div>
+<div class="formula"><b>Post collateral</b><br>\[
+\text{Cash required}=VM,\quad
+\text{Funding cost}=r_{\rm collateral}\times VM.
+\]</div>
+</div>
+<p>In a simple cash-and-carry replication, the margin adjustment is often small enough to approximate with the repo curve. In a precise model, however, the futures MTM is stochastic and must be discounted or simulated under the applicable funding and collateral measure.</p>
+<details class="derivation">
+<summary>Daily MTM core economics</summary>
+<div class="derivation-body">
+<p>Start with the one-period futures P&L:</p>
+<div class="formula">\[
+\Delta P_t=M(F_t-F_{t-1}).
+\]</div>
+<p>A long position has \(\Delta P&gt;0\) when \(F_t&gt;F_{t-1}\). A short position reverses the sign. The cash account therefore receives or pays that amount daily, and that cash earns or costs money until trade close.</p>
+<p>The full carry approximation becomes</p>
+<div class="formula">\[
+\Pi_{\rm carry}
+=
+\text{cash-bond carry}
++\text{coupon carry}
+-\text{invoice and delivery costs}
++\text{PV(variation margin)}
+-\text{funding/initial margin costs}.
+\]</div>
+<p>The CTD decision can therefore change with the timing of MTM if the trade is financed over a long period or margin rates differ from repo rates. Variation margin should be included in the daily cash-flow ladder, not added only as a single terminal adjustment.</p>
+</div>
+</details>
+
+<div class="warning"><b>Implementation caution:</b> the formulas in this lesson isolate the core economics. Production systems include exact day counts, settlement conventions, repo haircuts, coupons, terminal accrued interest, expected financing term structures, exchange delivery notice rules, initial margin, variation margin, haircut-adjusted collateral, and the funding value of each dated margin cash flow.</div>
+</section>
+</main>
+<script>
+const bonds=[
+{name:"2.25% 2031",price:98.20,ai:0.45,cf:.842},
+{name:"2.75% 2033",price:101.40,ai:.52,cf:.901},
+{name:"3.00% 2034",price:103.10,ai:.60,cf:.934}
+];
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();canvas.width=r.width*dpr;canvas.height=r.height*dpr;const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return{c,w:r.width,h:r.height}}
+function draw(){
+const F=+document.getElementById("futures").value;
+const repo=+document.getElementById("repo").value/100;
+const y=+document.getElementById("years").value;
+const rows=document.getElementById("bondRows");
+const results=bonds.map(b=>{
+const invoice=b.cf*F+b.ai;
+const net=b.price+b.price*Math.exp(repo*y)-b.ai-invoice;
+const implied=Math.log((invoice+b.ai)/b.price)/y;
+return{...b,net,implied};
+});
+const best=Math.min(...results.map(r=>r.net));
+rows.innerHTML="";
+results.forEach(r=>{
+const tr=document.createElement("tr");
+if(Math.abs(r.net-best)<1e-9)tr.className="best";
+tr.innerHTML=`<td>${r.name}</td><td>${r.price.toFixed(2)}</td><td>${r.ai.toFixed(2)}</td><td>${r.cf.toFixed(3)}</td><td>${(r.implied*100).toFixed(2)}%</td><td>${r.net.toFixed(2)}</td>`;
+rows.appendChild(tr);
+});
+const ca=document.getElementById("carryCanvas"),o=setupCanvas(ca),c=o.c,w=o.w,h=o.h;c.clearRect(0,0,w,h);
+const left=70,right=25,top=30,bottom=50,pw=w-left-right,ph=h-top-bottom;
+const vals=results.map(r=>r.net);
+const rawMin=Math.min(...vals),rawMax=Math.max(...vals);
+const span=Math.max(rawMax-rawMin,0.25);
+const padding=span*0.45;
+let min=rawMin-padding,max=rawMax+padding;
+if(min<0&&max>0)min=Math.min(min,-span*0.25);
+const tickCount=5;
+const sx=i=>left+i*pw/(results.length-1),sy=v=>top+ph-(v-min)/(max-min)*ph;
+c.strokeStyle="#ccd6df";c.strokeRect(left,top,pw,ph);c.font="12px Arial";c.fillStyle="#555";
+for(let i=0;i<tickCount;i++){const yv=min+(max-min)*i/(tickCount-1),cY=sy(yv);c.beginPath();c.moveTo(left,cY);c.lineTo(left+pw,cY);c.stroke();c.fillText(yv.toFixed(2),8,cY+4)}
+if(min<0&&max>0){const z=sy(0);c.setLineDash([6,5]);c.strokeStyle="#b92d2d";c.beginPath();c.moveTo(left,z);c.lineTo(left+pw,z);c.stroke();c.setLineDash([]);c.fillStyle="#b92d2d";c.fillText("0",8,z-4)}
+const pts=results.map((r,i)=>[sx(i),sy(r.net)]);
+c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle="#315cfd";c.lineWidth=3;c.stroke();
+results.forEach((r,i)=>{const p=pts[i];c.beginPath();c.arc(p[0],p[1],7,0,2*Math.PI);c.fillStyle=Math.abs(r.net-best)<1e-9?"#23823f":"#b92d2d";c.fill();c.fillStyle="#333";c.textAlign="center";c.fillText(r.name,p[0],h-18)});
+}
+document.querySelectorAll("#futures,#repo,#years").forEach(e=>e.addEventListener("input",draw));
+window.addEventListener("load",draw);window.addEventListener("resize",draw);
+</script>
+<script src="./site-navbar.js"></script>
+</body>
+</html>
