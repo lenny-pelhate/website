@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Models</title>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+    <style>
+        :root {
+            --navy: #191970;
+            --blue: #315cfd;
+            --ink: #1f2933;
+            --line: #d4dbe3;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: #f4f6f8;
+            color: var(--ink);
+            font-family: Arial, sans-serif;
+            line-height: 1.62;
+        }
+        nav.toc {
+            position: fixed;
+            left: 18px;
+            top: 58px;
+            width: 270px;
+            max-height: calc(100vh - 76px);
+            overflow-y: auto;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 14px;
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.08);
+            z-index: 5;
+        }
+        nav.toc h2 { margin: 0 0 8px; font-size: 18px; color: var(--navy); }
+        nav.toc b { display: block; margin-top: 8px; color: var(--navy); }
+        nav.toc a {
+            display: block;
+            color: #293b73;
+            text-decoration: none;
+            padding: 4px 0;
+            font-size: 14px;
+        }
+        nav.toc a.subsection { padding-left: 14px; }
+        nav.toc a.subsection {
+            font-weight: normal;
+        }
+        nav.toc > a,
+        nav.toc > b {
+            display: block;
+            margin: 0;
+            padding: 4px 0;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.62;
+            font-weight: bold;
+            color: var(--navy);
+        }
+        nav.toc a:hover { text-decoration: underline; }
+        main {
+            margin-left: 310px;
+            max-width: 1120px;
+            padding: 28px 36px 60px;
+        }
+        h1, h2, h3 { color: var(--navy); }
+        h1 {
+            margin-top: 0;
+            border-bottom: 3px solid var(--navy);
+            padding-bottom: 8px;
+        }
+        section {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 24px;
+            margin: 18px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+        }
+        .formula {
+            background: #f7f9fc;
+            border-left: 4px solid var(--blue);
+            padding: 10px 14px;
+            margin: 12px 0;
+        }
+        .placeholder {
+            border: 1px dashed #9ba8b5;
+            border-radius: 6px;
+            background: #fafbfc;
+            color: #697586;
+            padding: 14px;
+        }
+        details.derivation {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            margin: 14px 0;
+            background: #fbfcfe;
+        }
+        details.derivation summary {
+            cursor: pointer;
+            color: var(--navy);
+            font-weight: bold;
+            padding: 10px 14px;
+        }
+        details.derivation summary:hover {
+            background: #eef2f8;
+        }
+        details.derivation .derivation-body {
+            border-top: 1px solid var(--line);
+            padding: 4px 14px 12px;
+        }
+        @media (max-width: 900px) {
+            nav.toc {
+                position: static;
+                width: auto;
+                margin: 12px;
+                max-height: none;
+            }
+            main { margin: 0; padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+<nav class="toc" aria-label="Credit models table of contents">
+    <h2>Credit Risk Modelling</h2>
+    <a href="#introduction">Introduction</a>
+    <a href="#deterministic">Deterministic Default Intensity</a>
+    <a href="#stochastic">Stochastic Default Intensity</a>
+    <a class="subsection" href="#qgaussian">Quadratic Gaussian</a>
+    <a class="subsection" href="#cbk">Credit Black Karasinski (CBK)</a>
+    <a href="#cdspricing">CDS Pricing Formula</a>
+    <a href="#cdsindex">CDS Index Pricing</a>
+</nav>
+<main>
+    <p style="color: #b92d2d; font-size: 24px; font-weight: bold; text-align: center; margin: 0 0 18px;">
+        To Be Completed
+    </p>
+    <h1>Credit Risk Modelling</h1>
+
+    <section id="introduction">
+        <h2>Introduction</h2>
+        <p>
+            There are two main approaches to modelling credit risk:
+        </p>
+        <ul>
+            <li>
+                <strong>The default-intensity approach:</strong> models the probability of default
+                through a stochastic or deterministic default intensity process.
+            </li>
+            <li>
+                <strong>The structural approach:</strong> models default through the economic
+                evolution of the entity's asset value, typically defining default when that value
+                falls below a debt or barrier level.
+            </li>
+        </ul>
+        <p>
+            This page focuses only on the <strong>default-intensity approach</strong>.
+        </p>
+        <p>
+            We define the default event as the first jump time \(\tau\) of a counting process
+            \(N(t)\), which we initially represent as a Poisson process. The default intensity
+            \(\lambda(t)\) is the local probability of a jump over the next infinitesimal interval:
+        </p>
+        <details class="derivation">
+            <summary>Exact definition of a Poisson process</summary>
+            <div class="derivation-body">
+                <p>
+                    A counting process \(\{N(t),t\geq0\}\) is a Poisson process with deterministic
+                    intensity \(\lambda(t)\geq0\) if the following hypotheses hold:
+                </p>
+                <ol>
+                    <li>\(N(0)=0\) almost surely.</li>
+                    <li>For every partition \(0=t_0&lt;t_1&lt;\cdots&lt;t_n\), the increments
+                        \(N(t_1)-N(t_0),\ldots,N(t_n)-N(t_{n-1})\) are independent.</li>
+                    <li>For \(0\leq s&lt;t\), the increment \(N(t)-N(s)\) follows
+                        \[
+                        \mathbb Q(N(t)-N(s)=k)
+                        =e^{-\Lambda(s,t)}
+                        \frac{\Lambda(s,t)^k}{k!},
+                        \qquad k=0,1,2,\ldots,
+                        \]
+                        where
+                        \[
+                        \Lambda(s,t)=\int_s^t\lambda(u)\,du.
+                        \]</li>
+                </ol>
+                <p>
+                    If \(\lambda(t)=\lambda\) is constant, this reduces to the homogeneous Poisson
+                    process:
+                </p>
+                <div class="formula">\[
+                    \mathbb Q(N(t)-N(s)=k)
+                    =e^{-\lambda(t-s)}
+                    \frac{[\lambda(t-s)]^k}{k!}.
+                \]</div>
+                <p>
+                    For a Poisson process representing default, default occurs at the first jump,
+                    so
+                </p>
+                <div class="formula">\[
+                    \tau=\inf\{t\geq0:N(t)=1\}.
+                \]</div>
+                <p>
+                    The probability of no jump from \(t\) to \(T\) is therefore
+                </p>
+                <div class="formula">\[
+                    \mathbb Q(\tau&gt;T\mid\tau&gt;t)
+                    =\mathbb Q(N(T)-N(t)=0)
+                    =\exp\left(-\int_t^T\lambda(u)\,du\right).
+                \]</div>
+                <p>
+                    If the intensity is stochastic, this property is generalized by conditioning on
+                    the intensity path and taking the risk-neutral expectation.
+                </p>
+            </div>
+        </details>
+        <div class="formula">\[
+            \lambda(t)
+            =\lim_{\Delta t\to0}
+            \frac{\mathbb Q(\tau\leq t+\Delta t\mid\tau&gt;t)}{\Delta t}.
+        \]</div>
+        <p>
+            Equivalently, for a differential time increment,
+        </p>
+        <div class="formula">\[
+            \mathbb Q(\tau\leq t+dt\mid\tau&gt;t)
+            =\lambda(t)\,dt+o(dt).
+        \]</div>
+        <p>
+            An equivalent construction of the default time is
+        </p>
+        <div class="formula">\[
+            \tau
+            =
+            \inf\left\{
+            t\in\mathbb R_+:
+            \int_0^t\lambda(u)\,du\geq L
+            \right\},
+        \]</div>
+        <p>
+            where \(L\) is an exponential random variable with parameter \(1\), independent of the
+            filtration \(\mathcal F_t\). Thus, \(L\sim\mathrm{Exp}(1)\) and
+            \(\mathbb Q(L&gt;x)=e^{-x}\) for \(x\geq0\).
+        </p>
+        <details class="derivation">
+            <summary>Proof of the survival formula</summary>
+            <div class="derivation-body">
+                <p>
+                    By the threshold construction, there is no default before time \(t\) exactly
+                    when the cumulative intensity remains below \(L\):
+                </p>
+                <div class="formula">\[
+                    \{\tau&gt;t\}
+                    =
+                    \left\{
+                    \int_0^t\lambda(u)\,du&lt;L
+                    \right\}.
+                \]</div>
+                <p>
+                    If \(\lambda(t)\) is deterministic, the cumulative intensity
+                    \(A(t)=\int_0^t\lambda(u)\,du\) is known. Independence of \(L\) gives
+                </p>
+                <div class="formula">\[
+                    \mathbb Q(\tau&gt;t)
+                    =
+                    \mathbb Q\left(A(t)&lt;L\right)
+                    =
+                    \mathbb Q(L&gt;A(t))
+                    =
+                    e^{-A(t)}
+                    =
+                    \exp\left(-\int_0^t\lambda(u)\,du\right).
+                \]</div>
+                <p>
+                    If \(\lambda(t)\) is stochastic and adapted to \(\mathcal F_t\), the construction
+                    is first evaluated conditionally on \(\mathcal F_u\). Because \(L\) is independent
+                    of the filtration,
+                </p>
+                <div class="formula">\[
+                    \mathbb Q(\tau&gt;t\mid\mathcal F_u)
+                    =
+                    \mathbb Q\left(
+                    \int_0^t\lambda(s)\,ds&lt;L
+                    \mid\mathcal F_u
+                    \right)
+                    =
+                    \mathbb E^{\mathbb Q}
+                    \left[
+                    \exp\left(-\int_0^t\lambda(s)\,ds\right)
+                    \middle|\mathcal F_u
+                    \right].
+                \]</div>
+                <p>
+                    Equivalently, if the survival formula is expressed between two times \(u\) and
+                    \(t\), it becomes
+                </p>
+                <div class="formula">\[
+                    \mathbb Q(\tau&gt;t\mid\mathcal F_u)
+                    =
+                    \mathbb E^{\mathbb Q}
+                    \left[
+                    \exp\left(-\int_u^t\lambda(s)\,ds\right)
+                    \middle|\mathcal F_u
+                    \right].
+                \]</div>
+            </div>
+        </details>
+        <p>
+            The symbol \(\mathbb Q\) denotes the risk-neutral survival probability measure.
+            If the default intensity is deterministic, the survival probability is
+        </p>
+        <div class="formula">\[
+            \mathbb Q(\tau&gt;t)
+            =\exp\left(-\int_0^t\lambda(s)\,ds\right).
+        \]</div>
+        <p>
+            If the default intensity is stochastic, \(\lambda(t)\) is a stochastic process adapted
+            to the filtration \(\mathcal F_t\). Conditional on the information available at time
+            \(t\), the survival probability is
+        </p>
+        <div class="formula">\[
+            \mathbb Q(\tau&gt;t\mid\mathcal F_t)
+            =\exp\left(-\int_0^t\lambda(s)\,ds\right).
+        \]</div>
+        <p>
+            More generally, the probability that default occurs after a future date \(t\), conditional
+            on \(\mathcal F_u\), is
+        </p>
+        <div class="formula">\[
+            \mathbb Q(\tau&gt;t\mid\mathcal F_u)
+            =\mathbb E^{\mathbb Q}
+            \left[
+            \exp\left(-\int_u^t\lambda(s)\,ds\right)
+            \middle|\mathcal F_u
+            \right].
+        \]</div>
+    </section>
+
+    <section id="deterministic">
+        <h2>Deterministic Default Intensity</h2>
+        <p>
+            In the deterministic-intensity case, \(\lambda(t)\) is a known function of time and
+            does not vary with a latent market state.
+        </p>
+        <div class="formula">\[
+            Q(t,T)=\exp\left(-\int_t^T h(s)\,ds\right)
+        \]</div>
+        <p>
+            In practice, \(\lambda(t)\) is inferred from the term structure of market CDS spreads.
+            For maturities \(T_1,\ldots,T_m\), CDS par spreads \(s^\star(T_i)\) are observed.
+            The calibration problem chooses \(\lambda(t)\) so that model-implied par spreads are as close as
+            possible to the observed spreads. This produces both a survival curve and a fitted
+            default-intensity curve.
+        </p>
+        <p>
+            A common approach is piecewise-constant hazard calibration: each segment
+            \(\lambda(t)=\lambda_k\) is solved sequentially so the cumulative survival between maturities
+            reproduces the corresponding CDS spread. Smooth parametric fitting is also used, for
+            example with polynomial, spline, exponential, or Nelson-Siegel-style functional forms,
+            followed by least-squares or least-squares-on-quotes calibration. A bootstrapping
+            algorithm is exact at the calibration nodes, while a smooth fit is generally more stable
+            for dates between market tenors.
+        </p>
+        <details class="derivation">
+            <summary>Detailed calibration methods</summary>
+            <div class="derivation-body">
+                <h3>1. Piecewise-constant bootstrap</h3>
+                <p>
+                    Split the positive maturity axis into market calibration intervals
+                    \([T_{k-1},T_k]\). Within the \(k\)-th interval, assume
+                    \(\lambda(t)=\lambda_k\). If \(\tau&gt;T_0\) starts from \(T_0=0\), the survival
+                    probability through the first \(k\) intervals is
+                </p>
+                <div class="formula">\[
+                    Q(T_k)
+                    =
+                    \exp\left[
+                    -\sum_{j=1}^{k}\lambda_j(T_j-T_{j-1})
+                    \right].
+                \]</div>
+                <p>
+                    Starting with \(\lambda_1\), compute the model-implied price of the \(T_1\) CDS
+                    and solve one scalar equation for \(\lambda_1\):
+                </p>
+                <div class="formula">\[
+                    PV_{\rm CDS}^{model}(T_1,\lambda_1)
+                    =
+                    PV_{\rm CDS}^{market}(T_1).
+                \]</div>
+                <p>
+                    At the next maturity \(T_k\), all previous \(\lambda_1,\ldots,\lambda_{k-1}\)
+                    are known. Solve only for \(\lambda_k\) in
+                </p>
+                <div class="formula">\[
+                    PV_{\rm CDS}^{model}
+                    (T_k,\lambda_1,\ldots,\lambda_k)
+                    =
+                    PV_{\rm CDS}^{market}(T_k).
+                \]</div>
+                <p>
+                    This is bootstrapping: each new segment uses the previously calibrated survival
+                    cumulative and introduces exactly one unknown hazard. It is exact at the selected
+                    market nodes, but the fitted hazard can jump at each tenor.
+                </p>
+
+                <h3>2. Smooth parametric calibration</h3>
+                <p>
+                    Instead of one independent constant per interval, specify a low-dimensional
+                    function
+                </p>
+                <div class="formula">\[
+                    \lambda(t;\theta)
+                    =
+                    \theta_0
+                    +
+                    \theta_1f_1(t)
+                    +
+                    \cdots
+                    +
+                    \theta_nf_n(t),
+                    \qquad
+                    \lambda(t;\theta)&gt;0.
+                \]</div>
+                <p>
+                    Typical bases \(f_j(t)\) include polynomial terms, B-splines or cubic splines,
+                    exponential decay factors, and Nelson-Siegel/Svensson-style functions. Smooth
+                    splines enforce continuity or controlled curvature and are generally less sensitive
+                    to a single market quote.
+                </p>
+
+                <h3>3. Least-squares quote calibration</h3>
+                <p>
+                    Least-squares calibration minimizes the difference between model and market CDS
+                    spreads:
+                </p>
+                <div class="formula">\[
+                    \min_\theta
+                    \sum_{i=1}^{m}
+                    w_i
+                    \left[
+                    s_i^{model}(\theta)-s_i^{market}
+                    \right]^2,
+                \]</div>
+                <p>
+                    where \(w_i\) controls the importance of each maturity. Each model spread is
+                    obtained by pricing a CDS with the current survival curve:
+                </p>
+                <div class="formula">\[
+                    s_i^{model}(\theta)
+                    =
+                    \frac{
+                    PV_{\rm protection}(T_i,\theta)
+                    }{
+                    PV_{\rm risky\ annuity}(T_i,\theta)
+                    }.
+                \]</div>
+                <p>
+                    The optimization is usually nonlinear because \(\lambda(t;\theta)\) enters the
+                    survival exponential and all premium/protection integrals.
+                </p>
+
+                <h3>4. Least-squares-on-quotes and relative errors</h3>
+                <p>
+                    To give short or liquid tenors the same relative importance as long tenors, prices
+                    or normalized differences may be used:
+                </p>
+                <div class="formula">\[
+                    \min_\theta
+                    \sum_{i=1}^{m}
+                    w_i
+                    \left[
+                    \frac{
+                    s_i^{model}(\theta)-s_i^{market}
+                    }{
+                    s_i^{market}
+                    }
+                    \right]^2.
+                \]</div>
+                <p>
+                    Alternatively, bid-ask midpoints can be fitted, and weights can reflect quoted
+                    size, liquidity, or bid-ask width. “Least-squares-on-quotes” emphasizes observed
+                    CDS par spreads, whereas “least-squares-on-prices” emphasizes PV calibration.
+                </p>
+            </div>
+        </details>
+
+        <svg class="lambda-curve" viewBox="0 0 860 430" role="img" aria-label="Market CDS spreads and fitted deterministic default-intensity curve">
+            <rect x="0" y="0" width="860" height="430" fill="#ffffff" stroke="#d4dbe3"/>
+            <g fill="#555" font-size="12">
+                <text x="430" y="424" text-anchor="middle" font-weight="bold">Tenor (years)</text>
+                <text x="18" y="215" text-anchor="middle" font-weight="bold" transform="rotate(-90 18 215)">Spread / fitted intensity (bps)</text>
+            </g>
+            <g stroke="#edf1f5" stroke-width="1">
+                <line x1="70" y1="340" x2="820" y2="340"/>
+                <line x1="70" y1="282" x2="820" y2="282"/>
+                <line x1="70" y1="224" x2="820" y2="224"/>
+                <line x1="70" y1="166" x2="820" y2="166"/>
+                <line x1="70" y1="108" x2="820" y2="108"/>
+            </g>
+            <g fill="#555" font-size="12" text-anchor="end">
+                <text x="58" y="344">0</text>
+                <text x="58" y="286">100</text>
+                <text x="58" y="228">200</text>
+                <text x="58" y="170">300</text>
+                <text x="58" y="112">400</text>
+            </g>
+            <g fill="#555" font-size="12" text-anchor="middle">
+                <text x="70" y="360">0</text>
+                <text x="132" y="360">0.5</text>
+                <text x="195" y="360">1</text>
+                <text x="320" y="360">3</text>
+                <text x="445" y="360">5</text>
+                <text x="570" y="360">7</text>
+                <text x="695" y="360">10</text>
+                <text x="820" y="360">15</text>
+            </g>
+            <g stroke="#cbd3dc" stroke-width="1">
+                <line x1="70" y1="340" x2="820" y2="340"/>
+                <line x1="70" y1="108" x2="70" y2="340"/>
+            </g>
+            <polyline
+                fill="none"
+                stroke="#315cfd"
+                stroke-width="4"
+                points="70,230 132,224 195,212 320,200 445,188 570,176 695,168 820,158"/>
+            <g fill="#b92d2d" stroke="#ffffff" stroke-width="2">
+                <circle cx="195" cy="225" r="7"/>
+                <circle cx="320" cy="214" r="7"/>
+                <circle cx="445" cy="202" r="7"/>
+                <circle cx="570" cy="190" r="7"/>
+                <circle cx="695" cy="178" r="7"/>
+                <circle cx="820" cy="166" r="7"/>
+            </g>
+            <g font-size="12">
+                <line x1="70" y1="72" x2="110" y2="72" stroke="#315cfd" stroke-width="4"/>
+                <text x="118" y="76" fill="#333">Fitted \(\lambda(t)\) curve</text>
+                <circle cx="70" cy="48" r="6" fill="#b92d2d" stroke="#ffffff" stroke-width="2"/>
+                <text x="118" y="52" fill="#333">Observed market CDS spreads</text>
+            </g>
+        </svg>
+        <p>
+            The blue curve is the calibrated default intensity \(\lambda(t)\), whereas the red points
+            are market CDS par spreads. It is therefore not a requirement that the blue curve pass
+            through the red points: the points and the curve represent different quantities connected
+            through the protection-leg, premium-leg, survival, discount, recovery, and accrued-premium
+            equations. In particular, a CDS spread is an annualized contract price, while
+            \(\lambda(t)\) is a local default probability density. The calibration succeeds when the
+            model-implied spread at each red tenor matches the corresponding market quote.
+        </p>
+    </section>
+
+    <section id="stochastic">
+        <h2>Stochastic Default Intensity</h2>
+        <p>
+            In a stochastic-intensity model, the default intensity is itself driven by one or more
+            state variables. The survival probability becomes a conditional expectation:
+        </p>
+        <div class="formula">\[
+            \mathbb{P}(\tau&gt;T\mid\mathcal F_t)
+            =\mathbb{E}^{\mathcal Q}
+            \left[\exp\left(-\int_t^T\lambda(s)\,ds\right)\middle|\mathcal F_t\right].
+        \]</div>
+
+        <h3 id="qgaussian">Quadratic Gaussian</h3>
+        <p>
+            In the Quadratic Gaussian model, the default intensity \(\lambda(t)\), for \(t\geq0\),
+            is a quadratic function of a Gaussian state factor:
+        </p>
+        <div class="formula">\[
+            \lambda(t)=\bigl(Z_{\lambda,t}+d(t)\bigr)^2.
+        \]</div>
+        <p>
+            The Gaussian factor is itself an Itô integral,
+        </p>
+        <div class="formula">\[
+            Z_{\lambda,t}
+            =
+            \int_0^t a_\lambda(u)\,dW_u,
+        \]</div>
+        <p>
+            where \(a_\lambda(u)\) is the time-dependent volatility of the Gaussian factor and
+            \(W_u\) is a Brownian motion under the chosen risk-neutral measure.
+        </p>
+        <p>
+            The function \(d(t)\) is a deterministic, piecewise-constant curve chosen so that the
+            model reproduces observed market CDS spreads. It shifts the Gaussian factor and acts as
+            the calibration component of the intensity process.
+        </p>
+        <div class="formula">\[
+            d(t)=d_k,\qquad t\in[T_k,T_{k+1}),
+        \]</div>
+        <p>
+            where each value \(d_k\) is calibrated from the corresponding CDS market inputs.
+            Since \(\lambda(t)\) is squared, it remains nonnegative and is therefore suitable as a
+            default intensity.
+        </p>
+
+        <h3 id="cbk">Credit Black Karasinski (CBK)</h3>
+        <div class="placeholder">Detailed Credit Black Karasinski model derivation and examples to be completed.</div>
+    </section>
+
+    <section id="cdspricing">
+        <h2>CDS Pricing Formula</h2>
+        <p>
+            A credit default swap transfers the loss on a reference obligation from the protection
+            buyer to the protection seller. The buyer pays a running spread \(s\) on the protected
+            notional \(N\). In return, the seller pays the loss given default
+            \(N(1-R)\), where \(R\) is the recovery rate.
+        </p>
+        <h3>General stochastic-intensity formula</h3>
+        <p>
+            Let \(r(u)\) be the risk-free short rate, \(D(0,u)=\exp(-\int_0^u r(v)\,dv)\),
+            \(\lambda(u)\) be the stochastic default intensity, and \(Q(u)\) the survival process.
+            The protection-buyer PV is
+        </p>
+        <div class="formula">\[
+            PV_{\text{CDS}}
+            =
+            \mathbb E^{\mathbb Q}\left[
+            (1-R)\int_0^T
+            D(0,u)\,d\mathbf1_{\{\tau\leq u\}}
+            -
+            s\sum_{i=1}^{n}N\delta_i
+            D(0,T_i)\mathbf1_{\{\tau&gt;T_i\}}
+            -
+            s\sum_{i=1}^{n}
+            N\int_{T_{i-1}}^{T_i}
+            D(0,u)(u-T_{i-1})
+            d\mathbf1_{\{\tau\leq u\}}
+            \right].
+        \]</div>
+        <p>
+            Equivalently,
+        </p>
+        <div class="formula">\[
+            PV_{\text{CDS}}
+            =
+            N(1-R)\,
+            \mathbb E^{\mathbb Q}
+            \left[
+            \int_0^T D(0,u)\lambda(u)
+            e^{-\int_0^u\lambda(v)\,dv}\,du
+            \right]
+            -
+            Ns\,
+            \mathbb E^{\mathbb Q}
+            \left[
+            \sum_{i=1}^{n}\delta_iD(0,T_i)
+            e^{-\int_0^{T_i}\lambda(v)\,dv}
+            +
+            AP(\lambda,r)
+            \right].
+        \]</div>
+        <p>
+            This is the generic protection-leg minus premium-leg decomposition. The discount factor,
+            default intensity, and recovery process may all be stochastic.
+        </p>
+
+        <h3 id="cds-constant">Constant Default Intensity</h3>
+        <p>
+            Consider the limiting approximation in which the default intensity is constant,
+            \(\lambda(u)=\lambda\), and discounting is approximately one during the short default or
+            premium interval. If the CDS is continuously paid and has no accrued-premium effect,
+            the premium leg is approximately
+        </p>
+        <div class="formula">\[
+            PV_{\text{premium}}
+            \approx
+            Ns\int_0^T e^{-\lambda u}\,du
+            =
+            Ns\frac{1-e^{-\lambda T}}{\lambda}.
+        \]</div>
+        <p>
+            The protection leg is
+        </p>
+        <div class="formula">\[
+            PV_{\text{protection}}
+            =
+            N(1-R)\int_0^T \lambda e^{-\lambda u}\,du
+            =
+            N(1-R)(1-e^{-\lambda T}).
+        \]</div>
+        <details class="derivation">
+            <summary>Derivation of \(s^\star\approx\lambda(1-R)\)</summary>
+            <div class="derivation-body">
+                <p>
+                    Setting the two legs equal,
+                </p>
+                <div class="formula">\[
+                    Ns\frac{1-e^{-\lambda T}}{\lambda}
+                    =
+                    N(1-R)(1-e^{-\lambda T}),
+                \]</div>
+                <p>
+                    and cancelling \(N(1-e^{-\lambda T})\) gives
+                </p>
+                <div class="formula">\[
+                    s^\star=\lambda(1-R).
+                \]</div>
+                <p>
+                    This is exact under the continuous, constant-hazard approximation with discounting
+                    omitted or cancelled. When \(hT\) is small, \(h(1-R)\) is also a useful local
+                    approximation even when a positive but time-varying short-rate discount factor is
+                    retained.
+                </p>
+            </div>
+        </details>
+
+        <h3 id="cds-deterministic">Deterministic Default Intensity</h3>
+        <p>
+            Additional assumptions: \(r(u)=r\) is constant, \(\lambda(u)=h\) is constant, and
+            recovery \(R\) is constant. Let \(\delta_i=\delta\) and \(T_i=i\delta\). Then
+        </p>
+        <div class="formula">\[
+            Q(T_i)=e^{-hT_i},
+            \qquad
+            D(0,T_i)=e^{-rT_i}.
+        \]</div>
+        <p>
+            Ignoring accrued premium, the protection leg is
+        </p>
+        <div class="formula">\[
+            PV_{\text{protection}}
+            =
+            N(1-R)\int_0^T
+            e^{-(r+h)u}h\,du
+            =
+            N(1-R)\frac{h}{r+h}
+            \left(1-e^{-(r+h)T}\right).
+        \]</div>
+        <details class="derivation">
+            <summary>Derivation</summary>
+            <div class="derivation-body">
+                <p>
+                    The default density is \(f_\tau(u)=h e^{-hu}\), and the discount factor is
+                    \(D(0,u)=e^{-ru}\). Multiplying them and integrating gives
+                </p>
+                <div class="formula">\[
+                    PV_{\text{protection}}
+                    =
+                    N(1-R)\int_0^T h e^{-(r+h)u}du.
+                \]</div>
+                <p>
+                    Since \(\int_0^T e^{-au}du=(1-e^{-aT})/a\), with \(a=r+h\), the result is
+                    the stated closed form.
+                </p>
+            </div>
+        </details>
+        <p>
+            The premium leg without accrued premium is
+        </p>
+        <div class="formula">\[
+            PV_{\text{premium}}
+            =
+            Ns\delta\sum_{i=1}^{n}
+            e^{-(r+h)T_i}.
+        \]</div>
+        <p>
+            For regular dates \(T_i=i\delta\), this geometric sum is
+        </p>
+        <div class="formula">\[
+            PV_{\text{premium}}
+            =
+            Ns\delta
+            e^{-(r+h)\delta}
+            \frac{1-e^{-n(r+h)\delta}}
+            {1-e^{-(r+h)\delta}},
+        \]</div>
+        <p>
+            where \(n\delta=T\). Setting \(PV_{\text{CDS}}=0\) gives the par spread
+        </p>
+        <div class="formula">\[
+            s^\star
+            =
+            \frac{
+            (1-R)\dfrac{h}{r+h}
+            \left(1-e^{-(r+h)T}\right)
+            }{
+            \delta e^{-(r+h)\delta}
+            \dfrac{1-e^{-(r+h)T}}
+            {1-e^{-(r+h)\delta}}
+            }.
+        \]</div>
+        <p>
+            The geometric factor \(1-e^{-(r+h)T}\) cancels:
+        </p>
+        <div class="formula">\[
+            s^\star
+            =
+            (1-R)
+            \frac{
+            h[1-e^{-(r+h)\delta}]
+            }{
+            (r+h)\delta e^{-(r+h)\delta}
+            }.
+        \]</div>
+
+        <h3 id="cds-qgaussian">Quadratic Gaussian</h3>
+        <div class="placeholder">Detailed Quadratic Gaussian pricing derivation to be completed.</div>
+
+        <h3 id="cds-cbk">Credit Black Karasinski (CBK)</h3>
+        <div class="placeholder">Detailed Credit Black Karasinski pricing derivation to be completed.</div>
+    </section>
+
+    <section id="cdsindex">
+        <h2>CDS Index Pricing</h2>
+        <p>
+            <a href="./media/Soutenance_Stage.pdf" target="_blank" rel="noopener">
+                Soutenance stage
+            </a>
+        </p>
+    </section>
+</main>
+<script src="/site-navbar.js"></script>
+</body>
+</html>

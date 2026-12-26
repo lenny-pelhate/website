@@ -1,0 +1,208 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Longstaff–Schwartz, from proof to tree</title>
+<meta name="claude:search" content="An interactive lesson on the Longstaff-Schwartz least squares Monte Carlo algorithm for American options. Readers study the model and proofs, hover over a binomial tree to see each exercise decision, and read the Python code.">
+<script>MathJax={tex:{inlineMath:[['\\(','\\)']]}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<style>
+:root{--bg:#f3f6f8;--fg:#14222e;--card:#fff;--line:#c5d1da;--ex:#b4235a;--co:#1668a8;--soft:#e6edf2;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101820;--fg:#e4edf3;--card:#18242f;--line:#354857;--ex:#ff7aa8;--co:#6cbcff;--soft:#213140;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101820;--fg:#e4edf3;--card:#18242f;--line:#354857;--ex:#ff7aa8;--co:#6cbcff;--soft:#213140;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Georgia,serif}
+main{max-width:880px;margin:auto;padding:24px 18px}h1{font-size:2.1rem;line-height:1.15}h2{margin-top:2.4em;border-bottom:2px solid var(--fg)}
+.proof{border-left:3px solid var(--co);padding-left:14px}mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.scroll,pre{overflow:auto;background:var(--card);border:1px solid var(--line)}pre{padding:14px;font-size:13px;line-height:1.45}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;font-size:14px}input,select,button{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);padding:3px 6px}input{width:64px}button{cursor:pointer}
+g.node{cursor:pointer}g.node:focus rect,g.node:hover rect{stroke-width:4}
+#tip{position:fixed;display:none;z-index:9;background:var(--card);border:2px solid var(--fg);padding:10px 14px;font-size:14px;width:330px;max-width:88vw;max-height:80vh;overflow:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{border:1px solid var(--line);padding:2px 8px;text-align:right}
+</style></head><body><main>
+<h1>Longstaff–Schwartz: when should you exercise?</h1>
+<p>An American option lets you stop whenever you like. At every date you face one dilemma: <b>take the payoff now, or keep the option alive</b>. The first is known. The second is a conditional expectation, and Longstaff–Schwartz (2001) estimates it by least-squares regression on simulated paths.</p>
+
+<h2>1. The market model</h2>
+<p>Under the risk-neutral measure \(\mathbb Q\), with filtration \((\mathcal F_t)\):
+$$dS_t=rS_t\,dt+\sigma S_t\,dW_t .$$
+Itô's formula applied to \(\ln S_t\) gives \(d\ln S_t=\frac{dS_t}{S_t}-\frac{d\langle S\rangle_t}{2S_t^2}=(r-\tfrac{\sigma^2}{2})dt+\sigma dW_t\). Integrating,
+$$S_{t+\Delta t}=S_t\exp\!\big((r-\tfrac{\sigma^2}{2})\Delta t+\sigma\sqrt{\Delta t}\,\xi\big),\quad\xi\sim N(0,1).\quad$$
+We allow exercise at dates \(t_n=n\Delta t,\ n=0..N\) (a Bermudan option, which approaches the American one as \(N\) grows). The discounted payoff is \(Z_n=e^{-rt_n}(K-S_{t_n})^+\) for a put, and the price is
+$$V_0=\sup_{\tau\text{ stopping time}}\mathbb E[Z_\tau].$$
+A stopping time may use only the past: \(\{\tau=n\}\in\mathcal F_n\). No peeking at the future.</p>
+
+<h2>2. Dynamic programming (Snell envelope)</h2>
+<p>Define \(U_N=Z_N\) and \(U_n=\max(Z_n,\ \mathbb E[U_{n+1}\mid\mathcal F_n])\).</p>
+<div class="proof"><p><b>Theorem.</b> \(U_0=V_0\), and \(\tau^*=\min\{n:U_n=Z_n\}\) is optimal.</p>
+<p><b>Proof.</b> By definition \(U_n\ge\mathbb E[U_{n+1}|\mathcal F_n]\) (supermartingale) and \(U_n\ge Z_n\). Optional stopping gives, for any \(\tau\): \(\mathbb E [Z_\tau]\le\mathbb E [U_\tau]\le U_0\). Before \(\tau^*\) we have \(U_n&gt;Z_n\), so \(U_n=\mathbb E[U_{n+1}|\mathcal F_n]\): the stopped process \(U_{n\wedge\tau^*}\) is a martingale. Hence \(U_0=\mathbb E U_{\tau^*}=\mathbb E Z_{\tau^*}\).</p></div>
+
+<h2>3. The Longstaff–Schwartz twist: recurse on stopping times</h2>
+<p>Let \(C_n=\mathbb E[Z_{\tau_{n+1}}|\mathcal F_n]\) be the continuation value, with
+$$\tau_N=N,\qquad\tau_n=\begin{cases}n&amp; Z_n\ge C_n\\ \tau_{n+1}&amp;\text{otherwise.}\end{cases}$$</p>
+<div class="proof"><p><b>Claim.</b> \(\mathbb E[Z_{\tau_n}|\mathcal F_n]=U_n\).
+    <br><b>Proof</b> by backward induction. True at \(N\). If true at \(n+1\), the tower property gives \(C_n=\mathbb E[U_{n+1}|\mathcal F_n]\). Therefore \(\mathbb E[Z_{\tau_n}|\mathcal F_n]=Z_n1_{Z_n\ge C_n}+C_n1_{Z_n&lt;C_n}=\max(Z_n,C_n)=U_n\).</p></div>
+<p>Why this matters: the estimate \(\hat C_n\) is used <i>only to decide</i>. The value carried backward is the realised cash flow, so regression errors are not piled up through repeated maxima.</p>
+
+<h2>4. Why regression computes \(C_n\)</h2>
+<p>\(S\) is Markov, so \(C_n=c_n(S_{t_n})\) for some function \(c_n\).</p>
+<div class="proof"><p><b>Projection property.</b> For \(Y\in L^2\), \(c(X)=\mathbb E[Y|X]\) minimises \(\mathbb E(Y-f(X))^2\).
+    <br><b>Proof.</b>
+$$\mathbb E(Y-f)^2=\mathbb E(Y-c)^2+2\,\mathbb E[(Y-c)(c-f)]+\mathbb E(c-f)^2.$$
+Conditioning on \(X\) makes the middle term zero, and the last term is minimal when \(f=c\).</p></div>
+<p>Restrict \(f\) to \(\beta^\top\psi(X)\), with basis \(\psi=(1,x,x^2,\dots,x^{M-1})\) or Laguerre polynomials, \(x=\frac{S}{K}\)(moneyness). Setting the gradient of \(\mathbb E(Y-\beta^\top\psi)^2\) to zero:
+$$\mathbb E[\psi\psi^\top]\beta=\mathbb E[\psi Y]\;\Rightarrow\;\hat\beta=\Big(\sum_i\psi_i\psi_i^\top\Big)^{-1}\sum_i\psi_iY_i.$$
+By the law of large numbers both sample averages converge, so \(\hat\beta\to\beta\) almost surely when \(\mathbb E[\psi\psi^\top]\) is invertible.</p>
+<p><b>Only in-the-money paths.</b> If \(Z_n=0\), exercising gains nothing and \(C_n\ge0\), so continuing is optimal. No estimate is needed there, and the fit concentrates where the decision matters.</p>
+
+<h2>5. Convergence as the basis grows</h2>
+<p>Let \(P_n^M\) be the \(L^2\) projection on the first \(M\) basis functions of \(S_{t_n}\) (assumed complete in \(L^2\)), \(\tau^M\) the resulting rule, \(D_n=\mathbb E[Z_{\tau_n^M}-Z_{\tau_n}|\mathcal F_n]\), and \(e_n=\|P_n^MC_n-C_n\|_2\).</p>
+<div class="proof"><p><b>Theorem</b> (after Clément–Lamberton–Protter, 2002). \(D_n\to0\) in \(L^2\) as \(M\to\infty\).</p>
+<p><b>Proof.</b> Let \(C^M_n=P_n^M Z_{\tau^M_{n+1}}\), \(A=\{Z_n\ge C_n^M\}\), \(B=\{Z_n\ge C_n\}\). Writing out both rules,
+$$D_n=(Z_n-C_n)(1_A-1_B)+1_{A^c}\,\mathbb E[D_{n+1}|\mathcal F_n].$$
+When \(A\) and \(B\) disagree, \(Z_n\) lies between \(C_n\) and \(C_n^M\), so \(|Z_n-C_n|\le|C_n^M-C_n|\). Also \(C_n^M-C_n=(P_n^MC_n-C_n)+P_n^M\mathbb E[D_{n+1}|\mathcal F_n]\). Projections and conditional expectations do not increase the norm, so
+$$\|D_n\|\le e_n+2\|D_{n+1}\|\le\sum_{i=n}^{N-1}2^{\,i-n}e_i.$$
+\(D_N=0\), \(N\) is fixed and every \(e_i\to0\).</p></div>
+<p>The same paper shows that for fixed \(M\), the Monte Carlo price converges as the number of paths grows (under the condition that ties \(Z_n=C_n^M\) have probability zero; not re-proved here).</p>
+<p><b>Bias.</b> Any stopping rule applied to <i>fresh</i> paths has expected value \(\le V_0\) by the supremum, so it is a lower bound. Fitting and pricing on the same paths leaks future information into \(\hat\beta\), which tends to push the price up.</p>
+
+<h2>6. The tree used below</h2>
+<p>Cox–Ross–Rubinstein: \(u=e^{\sigma\sqrt{\Delta t}}\), \(d=1/u\). To replicate next step's values \(V_u,V_d\) with \(\Delta\) shares and \(B\) cash, solve \(\Delta Su+Be^{r\Delta t}=V_u\), \(\Delta Sd+Be^{r\Delta t}=V_d\). The cost today is
+$$\Delta S+B=e^{-r\Delta t}\,[pV_u+(1-p)V_d],\qquad p=\frac{e^{r\Delta t}-d}{u-d}.\qquad$$
+The tree gives the exact answer for its own model, so it is the referee for Longstaff–Schwartz run on paths drawn from that same tree.</p>
+
+<h2>7. Explore the tree</h2>
+<p>Press <b>Step back</b> to solve from the last nodes. Hover, tap or tab to a node to read its dilemma. <span style="color:var(--ex)">■ exercise</span> <span style="color:var(--co)">■ continue</span> (exact tree decision). A ≠ marks a node where the regression decides differently.</p>
+<div class="ctl">
+<label>Type <select id="ty"><option value="-1">Put</option><option value="1">Call</option></select></label>
+<label>S₀ <input id="S" type="number" value="36"></label><label>K <input id="K" type="number" value="40"></label>
+<label>r <input id="r" type="number" value="0.06" step="0.01"></label><label>σ <input id="v" type="number" value="0.2" step="0.05"></label>
+<label>T <input id="T" type="number" value="1" step="0.25"></label><label>Steps <input id="N" type="number" value="6" min="2" max="9"></label>
+<label>Paths <input id="M" type="number" value="4000" step="1000"></label><label>Degree <input id="g" type="number" value="2" min="1" max="3"></label>
+</div>
+<p class="ctl"><button id="back">Step back</button><button id="all">Solve all</button><button id="reset">Restart</button><button id="seed">New paths</button></p>
+<p id="res" aria-live="polite"></p>
+<div class="scroll"><svg id="tree"></svg></div><div id="tip" role="tooltip"></div>
+<h3>Inside the regression at the current step</h3><div id="reg" class="scroll"></div>
+<p>With few steps the tree has few distinct prices per date. If the polynomial has as many coefficients as there are prices, it passes through each node's average. Lower the degree to see approximation error.</p>
+
+<h2>8. The algorithm and its Python code</h2>
+<ol><li>Simulate paths.</li><li>Set each cash flow to the final payoff.</li><li>Step back one date and discount the cash flows.</li><li>Regress them on the basis, using in-the-money paths.</li><li>Where payoff ≥ fitted value, replace the cash flow with the payoff.</li><li>Average the discounted cash flows and compare with immediate exercise.</li></ol>
+<pre><code>&quot;&quot;&quot;Longstaff-Schwartz (2001) pricing of an American/Bermudan option under GBM.&quot;&quot;&quot;
+import numpy as np
+
+def paths(S0, r, sigma, T, N, M, rng):
+    &quot;&quot;&quot;Exact GBM simulation with antithetic variates. Shape (M, N+1).&quot;&quot;&quot;
+    Z = rng.standard_normal((M // 2, N))
+    Z = np.vstack([Z, -Z])
+    dt = T / N
+    logS = np.cumsum((r - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * Z, axis=1)
+    return S0 * np.exp(np.hstack([np.zeros((len(Z), 1)), logS]))
+
+def basis(x, degree):
+    return np.vander(x, degree + 1, increasing=True)      # 1, x, x^2, ...
+
+def lsm_fit(S, K, r, dt, degree=3):
+    &quot;&quot;&quot;Backward induction. Returns (in-sample price, regression coefficients).&quot;&quot;&quot;
+    N = S.shape[1] - 1
+    disc = np.exp(-r * dt)
+    cash = np.maximum(K - S[:, N], 0.0)                   # Z at tau = N
+    betas = {}
+    for n in range(N - 1, 0, -1):
+        cash *= disc                                      # Y: discounted to time n
+        h = np.maximum(K - S[:, n], 0.0)
+        itm = h &gt; 0
+        if itm.sum() &lt;= degree:
+            continue
+        X = basis(S[itm, n] / K, degree)
+        betas[n] = np.linalg.lstsq(X, cash[itm], rcond=None)[0]
+        ex = np.zeros(len(S), dtype=bool)
+        ex[itm] = h[itm] &gt;= X @ betas[n]                  # decide with the FIT
+        cash[ex] = h[ex]                                  # keep REALISED cash flows
+    return max(max(K - S[0, 0], 0), disc * cash.mean()), betas
+
+def lsm_apply(S, K, r, dt, betas):
+    &quot;&quot;&quot;Apply a frozen exercise rule to fresh paths: low-biased estimator.&quot;&quot;&quot;
+    N = S.shape[1] - 1
+    value, alive = np.zeros(len(S)), np.ones(len(S), dtype=bool)
+    for n in range(1, N + 1):
+        h = np.maximum(K - S[:, n], 0.0)
+        ex = alive &amp; (h &gt; 0)
+        if n &lt; N:
+            if n not in betas:
+                continue
+            ex &amp;= h &gt;= basis(S[:, n] / K, len(betas[n]) - 1) @ betas[n]
+        value[ex] = np.exp(-r * dt * n) * h[ex]
+        alive &amp;= ~ex
+    return value.mean(), value.std(ddof=1) / np.sqrt(len(S))
+
+def crr(S0, K, r, sigma, T, N):
+    &quot;&quot;&quot;Binomial reference. N is also the number of exercise dates.&quot;&quot;&quot;
+    dt = T / N
+    u = np.exp(sigma * np.sqrt(dt)); d = 1 / u
+    p = (np.exp(r * dt) - d) / (u - d)
+    j = np.arange(N + 1)
+    V = np.maximum(K - S0 * u**j * d**(N - j), 0)
+    for n in range(N - 1, -1, -1):
+        j = np.arange(n + 1)
+        V = np.maximum(K - S0 * u**j * d**(n - j),
+                       np.exp(-r * dt) * (p * V[1:] + (1 - p) * V[:-1]))
+    return V[0]
+
+if __name__ == &quot;__main__&quot;:
+    S0, K, r, sigma, T, N, M = 36, 40, 0.06, 0.2, 1.0, 50, 100_000
+    rng = np.random.default_rng(42)
+    v_in, betas = lsm_fit(paths(S0, r, sigma, T, N, M, rng), K, r, T / N)
+    v_out, se = lsm_apply(paths(S0, r, sigma, T, N, M, rng), K, r, T / N, betas)
+    print(f&quot;LSM in-sample     : {v_in:.4f}&quot;)
+    print(f&quot;LSM out-of-sample : {v_out:.4f}  (s.e. {se:.4f})&quot;)
+    print(f&quot;CRR tree (5000)   : {crr(S0, K, r, sigma, T, 5000):.4f}&quot;)
+</code></pre>
+<p>Reference: Longstaff and Schwartz, “Valuing American Options by Simulation: A Simple Least-Squares Approach”, Review of Financial Studies, 2001.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),f=x=>x.toFixed(4);let m,cur,seed=1;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++)for(let k=i+1;k<n;k++){const c=A[k][i]/A[i][i];for(let j=i;j<n;j++)A[k][j]-=c*A[i][j];b[k]-=c*b[i]}
+const x=Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/A[i][i]}return x}
+const poly=(b,x)=>b.reduce((s,c,i)=>s+c*x**i,0);
+function build(){
+const v=i=>+$(i).value,S0=v('S'),K=v('K'),r=v('r'),sg=v('v'),T=v('T'),w=v('ty'),N=Math.min(9,Math.max(2,Math.round(v('N')))),M=Math.min(50000,Math.max(100,Math.round(v('M')))),deg=Math.min(3,Math.max(1,Math.round(v('g'))));
+const dt=T/N,u=Math.exp(sg*Math.sqrt(dt)),d=1/u,D=Math.exp(-r*dt),p=(1/D-d)/(u-d);
+if(!(S0>0&&K>0&&sg>0&&T>0&&p>0&&p<1)){$('res').textContent='Use positive S₀, K, σ and T, with p between 0 and 1 (raise σ or the number of steps).';return}
+const S=(n,j)=>S0*u**j*d**(n-j),h=(n,j)=>Math.max(w*(S(n,j)-K),0);
+const V=[],C=[];for(let n=N;n>=0;n--){V[n]=[];C[n]=[];for(let j=0;j<=n;j++){C[n][j]=n<N?D*(p*V[n+1][j+1]+(1-p)*V[n+1][j]):0;V[n][j]=Math.max(h(n,j),C[n][j])}}
+const R=rng(seed),P=[];for(let i=0;i<M;i++){const q=[0];for(let n=1;n<=N;n++)q[n]=q[n-1]+(R()<p?1:0);P.push(q)}
+const cash=P.map(q=>h(N,q[N])),tau=P.map(()=>N),L=[];
+for(let n=N-1;n>=1;n--){
+const Y=P.map((q,i)=>cash[i]*D**(tau[i]-n)),I=P.map((q,i)=>i).filter(i=>h(n,P[i][n])>0),k=Math.min(deg+1,new Set(I.map(i=>P[i][n])).size);
+let b=null;if(k){const A=[...Array(k)].map(()=>Array(k).fill(0)),c=Array(k).fill(0);for(const i of I){const x=S(n,P[i][n])/K;for(let a=0;a<k;a++){c[a]+=x**a*Y[i];for(let z=0;z<k;z++)A[a][z]+=x**(a+z)}}b=solve(A,c)}
+const st=[];for(let j=0;j<=n;j++){const ids=P.map((q,i)=>i).filter(i=>P[i][n]==j);st[j]={c:ids.length,y:ids.length?ids.reduce((s,i)=>s+Y[i],0)/ids.length:0}}
+const sample=[];for(let i=0;i<8;i++){const j=P[i][n],e=h(n,j),c=e>0&&b?poly(b,S(n,j)/K):null;sample.push([i+1,S(n,j),e,Y[i],c,c!==null&&e>=c])}
+for(const i of I){const j=P[i][n];if(h(n,j)>=poly(b,S(n,j)/K)){cash[i]=h(n,j);tau[i]=n}}
+L[n]={b,st,sample,itm:I.length}}
+const mc=cash.reduce((s,c,i)=>s+c*D**tau[i],0)/M,lsm=Math.max(h(0,0),mc);
+m={S,h,V,C,L,N,K,u,d,p,D,dt,M,mc,lsm,w};cur=N;draw()}
+function draw(){const{S,h,V,C,L,N,K,mc,lsm}=m,W=(N+1)*104,H=(N+1)*66,X=n=>8+n*104,Y=(n,j)=>H/2-(2*j-n)*31-24;let g='';
+for(let n=0;n<N;n++)for(let j=0;j<=n;j++)for(const k of[j,j+1])g+=`<line x1="${X(n)+84}" y1="${Y(n,j)+24}" x2="${X(n+1)}" y2="${Y(n+1,k)+24}" stroke="var(--line)"/>`;
+for(let n=0;n<=N;n++)for(let j=0;j<=n;j++){const done=n>=cur,ex=h(n,j)>0&&(n==N||h(n,j)>=C[n][j]),l=L[n];
+const diff=done&&l&&h(n,j)>0&&l.b&&(h(n,j)>=poly(l.b,S(n,j)/K))!=ex;
+g+=`<g class="node" tabindex="0" data-n="${n}" data-j="${j}"><rect x="${X(n)}" y="${Y(n,j)}" width="84" height="48" rx="4" fill="var(--card)" stroke="${done?(ex?'var(--ex)':'var(--co)'):'var(--line)'}" stroke-width="2"/><text x="${X(n)+42}" y="${Y(n,j)+20}" text-anchor="middle" fill="var(--fg)" font-size="12">S ${S(n,j).toFixed(2)}</text><text x="${X(n)+42}" y="${Y(n,j)+38}" text-anchor="middle" fill="var(--fg)" font-size="12">V ${done?V[n][j].toFixed(3):'?'}${diff?' ≠':''}</text></g>`}
+const s=$('tree');s.setAttribute('width',W);s.setAttribute('height',H);s.innerHTML=g;
+$('res').innerHTML=`Solved back to step ${cur} of ${N}. u=${f(m.u)}, d=${f(m.d)}, p=${f(m.p)}, discount=${f(m.D)}.`+(cur==0?` <b>Tree price ${f(V[0][0])}. Longstaff–Schwartz ${f(lsm)}</b> (${m.M} paths, in-sample).`:'');
+const l=L[cur];
+$('reg').innerHTML=!l?`<p style="padding:0 10px">${cur==N?'At expiry there is nothing to regress: cash flow = payoff.':`At time 0 every path starts at S₀, so no regression: compare payoff ${f(h(0,0))} with the mean discounted cash flow ${f(mc)}.`}</p>`:
+`<p style="padding:0 10px">Step ${cur}: ${l.itm} in-the-money paths. ${l.b?'Ĉ(x) = '+l.b.map((c,i)=>`(${f(c)})`+(i?` x<sup>${i}</sup>`:'')).join(' + ')+', x = S/K':'No regression.'}</p><table><tr><th>Path</th><th>S</th><th>Payoff h</th><th>Y (future cash, discounted)</th><th>Fitted Ĉ</th><th>Action</th></tr>${l.sample.map(a=>`<tr><td>${a[0]}</td><td>${a[1].toFixed(2)}</td><td>${f(a[2])}</td><td>${f(a[3])}</td><td>${a[4]===null?'out of money':f(a[4])}</td><td>${a[5]?'exercise':'continue'}</td></tr>`).join('')}</table>`}
+function tip(e){const g=e.target.closest('g.node'),t=$('tip');if(!g){t.style.display='none';return}
+const n=+g.dataset.n,j=+g.dataset.j,{S,h,V,C,L,N,K,p,D,w}=m,e0=h(n,j),po=`h = max(${w<0?'K − S':'S − K'}, 0) = ${f(e0)}`;
+let s=`<b>Step ${n}, ${j} up moves</b><br>S = S₀·u<sup>${j}</sup>·d<sup>${n-j}</sup> = ${f(S(n,j))}<br>`;
+if(n<cur)s+=`Not solved yet. It needs the values at step ${n+1}. Press “Step back”.`;
+else if(n==N)s+=`<b>Expiry: no future left</b><br>V = ${po}<br>${e0>0?'Exercise.':'Expires worthless.'}`;
+else{s+=`<hr><b>The dilemma: h ≥ C ?</b><br>Now: ${po}<br>Wait: C = e<sup>−rΔt</sup>[p·V<sub>u</sub> + (1−p)·V<sub>d</sub>]<br>= ${f(D)}·[${f(p)}×${f(V[n+1][j+1])} + ${f(1-p)}×${f(V[n+1][j])}] = ${f(C[n][j])}<br>V = max(${f(e0)}, ${f(C[n][j])}) = <b>${f(V[n][j])}</b> → ${e0>0&&e0>=C[n][j]?'exercise':'continue'}<br>Hedge Δ = (V<sub>u</sub>−V<sub>d</sub>)/(S<sub>u</sub>−S<sub>d</sub>) = ${f((V[n+1][j+1]-V[n+1][j])/(S(n+1,j+1)-S(n+1,j)))}<hr><b>Longstaff–Schwartz view</b><br>`;
+const l=L[n];if(!l)s+=`Time 0: max(h, mean cash) = max(${f(e0)}, ${f(m.mc)}) = ${f(m.lsm)}`;
+else{const q=l.st[j];s+=`${q.c} paths pass here; their mean Y = ${f(q.y)}<br>`;
+if(e0>0&&l.b){const c=poly(l.b,S(n,j)/K);s+=`x = S/K = ${f(S(n,j)/K)}<br>Ĉ(x) = Σ β<sub>k</sub>x<sup>k</sup> = ${f(c)}<br>Test: ${f(e0)} ≥ ${f(c)}? <b>${e0>=c?'Yes: set cash = h, τ = '+n:'No: keep the future cash flow'}</b><br>Error Ĉ − C = ${f(c-C[n][j])}`}else s+='Out of the money (or no fit): excluded from regression, continue.'}}
+t.innerHTML=s;t.style.display='block';const b=g.getBoundingClientRect(),W=t.offsetWidth,H=t.offsetHeight;
+let x=b.right+10;if(x+W>innerWidth)x=b.left-W-10;t.style.left=Math.max(6,x)+'px';t.style.top=Math.max(6,Math.min(b.top,innerHeight-H-6))+'px'}
+const sv=$('tree');['mouseover','click','focusin'].forEach(k=>sv.addEventListener(k,tip));
+const hide=()=>$('tip').style.display='none';sv.addEventListener('mouseleave',hide);addEventListener('scroll',hide);document.addEventListener('click',e=>{if(!e.target.closest('#tree'))hide()});
+$('back').onclick=()=>{if(m&&cur>0){cur--;draw()}};$('all').onclick=()=>{if(m){cur=0;draw()}};$('reset').onclick=build;$('seed').onclick=()=>{seed++;build()};
+document.querySelectorAll('.ctl input,.ctl select').forEach(e=>e.onchange=build);build();
+</script><script src="/site-navbar.js"></script></body></html>

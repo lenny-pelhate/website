@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numerical Simulations for Swaption and Bermudan Option Pricing</title>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<style>
+:root{--navy:#191970;--blue:#315cfd;--green:#23823f;--red:#b92d2d;--ink:#17202a;--line:#ccd6df;--bg:#f4f6f8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 Arial,sans-serif}
+nav.toc{position:fixed;left:16px;top:58px;width:245px;max-height:calc(100vh - 74px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;z-index:5}
+nav.toc h2{margin:0 0 8px;color:var(--navy);font-size:18px}
+nav.toc b{display:block;margin-top:10px;color:var(--navy)}
+nav.toc a{display:block;color:#294179;text-decoration:none;font-size:14px;padding:2px 0}
+nav.toc a:hover{text-decoration:underline}
+main{margin-left:280px;max-width:1180px;padding:26px 36px 70px}
+h1,h2,h3{color:var(--navy)}h1{margin-top:0;border-bottom:3px solid var(--navy);padding-bottom:8px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;margin:18px 0;box-shadow:0 3px 10px rgba(0,0,0,.04)}
+.lead{font-size:18px}.formula{background:#f7f9fc;border-left:4px solid var(--blue);padding:10px 14px;margin:12px 0}
+.note{background:#fff8ee;border-left:4px solid #e67e22;padding:11px 14px}.warning{background:#fff1f1;border-left:4px solid var(--red);padding:11px 14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.controls label{display:flex;flex-direction:column;font-weight:bold;color:#35465a;min-width:150px}
+input,select,button{font:inherit;padding:7px;border:1px solid #aab6c2;border-radius:5px}button{background:var(--navy);color:#fff;cursor:pointer}
+canvas{width:100%;height:330px;border:1px solid var(--line);border-radius:8px;background:#fff}
+table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid var(--line);padding:8px;text-align:left}th{background:#eef2f7;color:var(--navy)}
+details.derivation{border:1px solid var(--line);border-radius:8px;margin:12px 0;background:#fbfcfe}
+details.derivation summary{cursor:pointer;color:var(--navy);font-weight:bold;padding:10px 14px}
+details.derivation summary:hover{background:#eef2f8}
+.derivation-body{border-top:1px solid var(--line);padding:4px 14px 12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef2f7;color:var(--navy);font-size:13px}
+@media(max-width:900px){nav.toc{position:static;width:auto;margin:12px;max-height:none}main{margin:0;padding:18px}.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="toc">
+<h2>Numerical simulations</h2>
+<b>General framework</b>
+<a href="#product">Bermudan swaption</a>
+<a href="#model">Market models: HJM and LMM</a>
+<a href="#swapmeasure">Swap measure and swap-rate dynamics</a>
+<a href="#choice">Choosing a numerical method</a>
+<b>Simulation methods</b>
+<a href="#montecarlo">Monte Carlo + Longstaff-Schwartz</a>
+<a href="#euler">Euler schemes for SDEs</a>
+<a href="#rk">Runge-Kutta</a>
+<b>PDE methods</b>
+<a href="#pde">Pricing PDE</a>
+<a href="#explicit">Explicit finite differences</a>
+<a href="#implicit">Implicit finite differences</a>
+<a href="#cn">Crank-Nicolson</a>
+<b>Comparison</b>
+<a href="#simulation">Interactive simulations</a>
+<a href="#comparison">Strengths and limitations</a>
+<a href="#workflow">Recommended workflow</a>
+</nav>
+<main>
+<p style="color:#b92d2d;font-size:24px;font-weight:bold;text-align:center;margin:0 0 18px;"><strong>To be completed</strong></p>
+<h1>Numerical Methods for Swaption and Bermudan Option Pricing</h1>
+<p class="lead">This page develops the main numerical representations used to price a Bermudan swaption: Monte Carlo simulation, stochastic differential equation solvers, least-squares American exercise, and partial differential equation finite differences. The same exercise logic applies to callable and cancellable fixed-income products.</p>
+
+<section id="product">
+<h2>1. Bermudan swaption: what is being priced?</h2>
+<p>A European payer swaption gives the holder the right to enter a payer swap at exercise date \(T_e\). A Bermudan swaption gives the holder exercise rights at several dates \(T_1,\ldots,T_m\). If exercised at \(T_k\), the holder enters a swap that exchanges a fixed leg for a floating leg until the final maturity \(T_n\).</p>
+<p>For a fixed annuity \(A(T_k)\), the payer swap value at \(T_k\) is</p>
+<div class="formula">\[
+V_{\rm swap}(T_k)=A(T_k)\big(S(T_k)-K\big),
+\qquad
+A(T_k)=\sum_{j:k&lt;j\le n}\delta_jP(T_k,T_j),
+\]</div>
+<p>where \(S(T_k)\) is the par swap rate, \(K\) is the fixed rate, \(\delta_j\) is the accrual fraction, and \(P(T_k,T_j)\) is the discount factor from \(T_k\) to \(T_j\). The immediate exercise value is</p>
+<div class="formula">\[
+Z_k=A(T_k)\big(S(T_k)-K\big)^+.
+\]</div>
+<p>An at-the-money receiver swaption would instead use \((K-S(T_k))^+\). The numerical problem is a stopping-time problem:</p>
+<div class="formula">\[
+V_0=\sup_{\tau\in\{T_1,\ldots,T_m\}}
+\mathbb E^{\mathbb Q}\left[
+e^{-\int_0^\tau r_s\,ds}Z_\tau
+\right].
+\]</div>
+<div class="note"><b>Key distinction:</b> a European swaption is exercised once, so Monte Carlo and PDE or lattice methods can price it. A Bermudan swaption requires an optimal stopping decision at every exercise date.</div>
+
+<h3>European benchmark: displaced-lognormal swaption in the swap measure</h3>
+<p>Let \(\Phi\) be the lognormal normalising density and let \(S_k(0)\) be the forward par swap rate. In the displaced-lognormal market model, under the annuity numeraire, \((S_k+\beta_k)\) is a martingale with constant volatility \(\sigma_k\). For \(\beta=0\), the payer swaption at \(T_k\) has the Black formula</p>
+<div class="formula">\[
+V_0^P=A_k(0)\left[
+S_k(0)N(d_1)-KN(d_2)
+\right],
+\quad
+d_{1,2}
+=\frac{\log(S_k(0)/K)\pm\frac12\sigma_k^2T_k}{\sigma_k\sqrt{T_k}}.
+\]</div>
+<p>For \(\beta&gt;0\), set \(X=S+\beta\), \(X_0=S_0+\beta\), and \(K_\beta=K+\beta\). The same lognormal formula is applied to \(X_0\) and \(K_\beta\). A receiver swaption is</p>
+<div class="formula">\[
+V_0^R=A_k(0)\left[
+K_\beta N(-d_2)-X_0N(-d_1)
+\right]
+\]</div>
+<details class="derivation"><summary>Detailed derivation: Black payer swaption</summary>
+<div class="derivation-body">
+<p>Under the annuity measure, \(S_k(t)\) is the tradeable forward swap rate. Suppose \(\beta=0\) and</p>
+<div class="formula">\[
+dS_k(t)=\sigma_kS_k(t)dW_t^{A_k},\qquad S_k(T_k)=S_k(0)e^{-\frac12\sigma_k^2T_k+\sigma_kW_{T_k}^{A_k}}.
+\]</div>
+<p>The normalized payoff at \(T_k\) is \(A_k(T_k)(S_k(T_k)-K)^+\). Since \(A_k(t)\) is the numeraire,</p>
+<div class="formula">\[
+\frac{V_0^P}{A_k(0)}
+=\mathbb E^{A_k}\left[(S_k(T_k)-K)^+\right].
+\]</div>
+<p>This is the standard Black integral. A cutoff strike occurs at</p>
+<div class="formula">\[
+\log(S_k(T_k)/S_0)
+\ge
+\log(K/S_0)+\frac12\sigma^2T-\sigma W_T.
+\]</div>
+<p>Evaluating the Gaussian integral over \(\{S_k(T_k)&gt;K\}\) gives \(S_0N(d_1)-KN(d_2)\). A market quote therefore supplies \(\sigma_k\) for the exercise date and tenor, rather than a short-rate parameter.</p>
+</div></details>
+</section>
+
+<section id="model">
+<h2>2. HJM and the forward-rate market framework</h2>
+<p>A trading desk does not normally infer an entire swaption from an unobserved short-rate process. It models observable discount-bond dynamics or forward-Libor/swap rates directly. In the Heath-Jarrow-Morton framework, define the continuously compounded instantaneous forward rate</p>
+<div class="formula">\[
+f(t,T)=-\frac{\partial}{\partial T}\log P(t,T),
+\qquad
+P(t,T)=\exp\left(-\int_t^T f(t,u)\,du\right).
+\]</div>
+<p>The initial curve is a market input: \(f(0,T)\) is inferred from OIS, deposits, futures, and swaps.</p>
+<p>Under the risk-neutral or terminal-money-market measure, let \(dW_t\) be a \(d\)-dimensional Brownian motion and let \(\sigma(t,T)\in\mathbb R^d\) be the forward-curve volatility. The Musiela form is</p>
+<div class="formula">\[
+df(t,T)
+=\sigma(t,T)\cdot\int_t^T\sigma(t,u)\,du\,dt
++\sigma(t,T)\cdot dW_t.
+\]</div>
+<p>This drift term is the no-arbitrage HJM drift. It has no free risk premium under the money-market numeraire.</p>
+<details class="derivation"><summary>Detailed derivation: HJM no-arbitrage drift</summary>
+<div class="derivation-body">
+<p>Let \(P(t,T)\) be a traded discount bond. Under the money-market account numeraire \(B_t=e^{\int_0^t r_sds}\), discounted bond prices \(P(t,T)/B_t\) must be martingales. Write</p>
+<div class="formula">\[
+\frac{dP(t,T)}{P(t,T)}
+=r_tdt+\ell(t,T)\cdot dW_t.
+\]</div>
+<p>Since</p>
+<div class="formula">\[
+P(t,T)=\exp\left(-\int_t^T f(t,u)\,du\right),
+\]</div>
+<p>Itô's formula applied to each forward maturity gives</p>
+<div class="formula">\[
+\ell(t,T)=-\int_t^T\sigma(t,u)\,du.
+\]</div>
+<p>The bond diffusion becomes</p>
+<div class="formula">\[
+\frac{dP(t,T)}{P(t,T)}
+=r_tdt-\left(\int_t^T\sigma(t,u)\,du\right)\cdot dW_t.
+\]</div>
+<p>Expanding \(\log P(t,T)\) and differentiating with respect to \(T\) yields</p>
+<div class="formula">\[
+df(t,T)
+=\sigma(t,T)\cdot\int_t^T\sigma(t,u)\,du\,dt
++\sigma(t,T)\cdot dW_t.
+\]</div>
+<p>Thus, the entire forward-volatility surface determines the drift. If a relative volatility \(\sigma(t,T)\) is specified, the HJM drift follows and no additional short-rate drift is needed.</p>
+</div></details>
+
+<h3>Libor Market Model</h3>
+<p>For tenor \(T_j\), define the simple forward (Libor) rate</p>
+<div class="formula">\[
+L_j(t)=\frac1{\delta_j}\left(\frac{P(t,T_j)}{P(t,T_{j+1})}-1\right),
+\qquad
+P(t,T_{j+1})=P(t,T_j)\frac1{1+\delta_jL_j(t)}.
+\]</div>
+<p>Under the \((T_{j+1})\)-forward measure \(\mathbb Q^{j+1}\),</p>
+<div class="formula">\[
+dL_j(t)=\mu_j(t)L_j(t)\,dt+\gamma_j(t)L_j(t)\,dW_t^{j+1}.
+\]</div>
+<p>Under the natural \((T_{j+1})\)-forward measure, its drift is zero and it is a martingale:
+\[
+dL_j(t)=L_j(t)\gamma_j(t)\cdot dW_t^{j+1}.
+\]
+When the whole forward curve is simulated under one common measure, drift terms are added for cross-rate change of numeraire. With lognormal dynamics,
+</p>
+<div class="formula">\[
+L_j(T_j)
+=L_j(0)\exp\left(-\frac12\int_0^{T_j}\|\gamma_j(t)\|^2dt
++\int_0^{T_j}\gamma_j(t)\cdot dW_t^{j+1}\right)
+\]</div>
+<p>in the terminal tenor measure. The LMM is a direct market model because \(L_j(0)\) can be bootstrapped from today's caplets and swaption data and \(\gamma_j(t)\) is calibrated to implied volatility.</p>
+</section>
+
+<section id="swapmeasure">
+<h2>3. Swaps, annuity numeraires, and swap-rate dynamics</h2>
+<p>The forward par swap rate at exercise \(T_k\) is</p>
+<div class="formula">\[
+S_k(t)=
+\frac{P(t,T_k)-P(t,T_n)}
+{\sum_{j=k+1}^{n}\delta_jP(t,T_j)}
+=
+\frac{\sum_{j=k}^{n-1}\delta_jL_j(t)P(t,T_{j+1})}
+{\sum_{j=k+1}^{n}\delta_jP(t,T_j)}.
+\]</div>
+<p>The annuity</p>
+<div class="formula">\[
+A_k(t)=\sum_{j=k+1}^{n}\delta_jP(t,T_j)
+\]</div>
+<p>is the numeraire for all swap-value expressions. For a payer swap with fixed coupon \(K\),</p>
+<div class="formula">\[
+\text{SwapPV}_k(t)
+=A_k(t)\big(S_k(t)-K\big).
+\]</div>
+<details class="derivation"><summary>Detailed derivation: swap value from cash flows</summary>
+<div class="derivation-body">
+<p>At \(T_k\), the value of a payer swap is</p>
+<div class="formula">\[
+\text{SwapPV}_k(T_k)
+=\sum_{j=k+1}^{n}\delta_jP(T_k,T_j)\big(L_j(T_k)-K\big).
+\]</div>
+<p>But a forward Libor equals the state-dependent forward rate at its own fixing. The floating leg notional PV is</p>
+<div class="formula">\[
+\sum_{j=k+1}^{n}\delta_jP(T_k,T_j)L_j(T_k)
+=P(T_k,T_k)-P(T_k,T_n)=1-P(T_k,T_n).
+\]</div>
+<p>Therefore,</p>
+<div class="formula">\[
+\text{SwapPV}_k(T_k)
+=[1-P(T_k,T_n)]-K\sum_{j=k+1}^{n}\delta_jP(T_k,T_j)
+=A_k(T_k)\left[\frac{1-P(T_k,T_n)}{A_k(T_k)}-K\right],
+\]</div>
+<p>which defines \(S_k(T_k)\) as the par swap rate.</p>
+</div></details>
+
+<p>Under the annuity measure \(\mathbb Q^{A_k}\), \(S_k(t)\) is a martingale:</p>
+<div class="formula">\[
+dS_k(t)=\sigma_k(t,S_k(t))\,dW_t^{A_k}.
+\]</div>
+<p>The diffusion is induced from the LMM forward rates. A practical market model assumes displaced-lognormal swap-rate dynamics</p>
+<div class="formula">\[
+dS_k(t)=\sigma_k(t)\big(S_k(t)+\beta_k\big)dW_t^{A_k},
+\]</div>
+<p>or</p>
+<div class="formula">\[
+dS_k(t)=\sigma_k(t)S_k(t)dW_t^{A_k}.
+\]</div>
+<p>For numerical calibration, \(\sigma_k(t)\) is reconstructed from swaption implied-volatility data. Under an annuity measure this is not an arbitrary short-rate specification: every simulated \(S_k\) path produces the same exercise payoff structure as traded swaps.</p>
+</section>
+
+<section id="choice">
+<h2>3. Choosing a numerical method</h2>
+<table>
+<thead><tr><th>Method</th><th>Most useful when</th><th>Main strength</th><th>Main limitation</th></tr></thead>
+<tbody>
+<tr><td>Monte Carlo + LSM</td><td>Many factors or high-dimensional callable products</td><td>Flexible, pathwise and scalable</td><td>Exercise bias, high variance, slow convergence \(O(N^{-1/2})\)</td></tr>
+<tr><td>HJM/LMM Monte Carlo</td><td>Market-calibrated swaptions and Bermudan swap rates</td><td>Directly fits forward or swap volatility surfaces</td><td>Requires consistent drift, numeraire, and tenor dynamics</td></tr>
+<tr><td>Binomial/trinomial tree</td><td>Low-dimensional Bermudan products</td><td>Transparent backward exercise</td><td>Exponential or grid complexity with factors</td></tr>
+<tr><td>Explicit PDE</td><td>Simple 1-factor PDE with small grids</td><td>Easy to derive and implement</td><td>Restricted time step and stability</td></tr>
+<tr><td>Implicit PDE</td><td>General 1-factor backward pricing</td><td>Unconditionally stable</td><td>Solves a linear system each time step</td></tr>
+<tr><td>Crank-Nicolson</td><td>High-accuracy 1-factor PDE</td><td>Second-order time accuracy</td><td>Possible small oscillations on nonsmooth payoffs</td></tr>
+<tr><td>Runge-Kutta</td><td>Calibrated ODE moments or SDE paths</td><td>Higher accuracy in deterministic steps</td><td>Cannot directly represent diffusion without Monte Carlo</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="montecarlo">
+<h2>4. Monte Carlo and Longstaff-Schwartz</h2>
+<p>Simulate \(M\) LMM or HJM paths. Each path carries the discount curve and all forward-Libor/swap-state variables needed to compute the annuity and swap payoff. Let \(\tau_k^m\) be the stopping rule carried from future exercise dates. At exercise date \(T_k\), the immediate payer-swaption cash flow is</p>
+<div class="formula">\[
+Z_k^m=A_k(T_k)^m\big(S_k(T_k)^m-K\big)^+.
+\]</div>
+<p>It is numerically more stable to carry cash flows in the common terminal or money-market numeraire. Under an exercise annuity numeraire, continuation is</p>
+<div class="formula">\[
+C_k^m=\mathbb E^{\mathbb Q^{A_k}}
+\left[
+\mathbf 1_{\{\tau&gt;T_k\}}
+\frac{A_{\tau}}{A_k}Z_\tau
+\mid\mathcal F_{T_k}
+\right].
+\]</div>
+<p>With a common money-market measure, the equivalent continuation value is</p>
+<div class="formula">\[
+C_k(S_k)
+=\mathbb E^{\mathbb Q}
+\left[
+e^{-\int_{T_k}^{T_{\tau}}r_sds}Z_\tau
+\mid S_k(T_k)=S_k
+\right].
+\]</div>
+<p>At \(T_k\), exercise when \(Z_k(S)\ge C_k(S)\); otherwise carry the continuation cash flow backward.</p>
+<p>In practice fit</p>
+<div class="formula">\[
+C_k(S)\approx\beta_0+\beta_1S+\beta_2S^2+\cdots+\beta_dS^d
+\]</div>
+<p>using least squares on in-the-money paths. If \(Z_k(S)\ge C_k(S)\), replace the carried cash flow with \(Z_k(S)\); otherwise continue.</p>
+
+<details class="derivation"><summary>Detailed derivation: why least squares estimates continuation</summary>
+<div class="derivation-body">
+<p>For a random variable \(Y=C_k(S)\) and a basis vector \(\psi(S)\), the conditional expectation minimizes</p>
+<div class="formula">\[
+\min_{\beta}
+\mathbb E[(Y-\beta^\top\psi(S))^2].
+\]</div>
+<p>Let \(\beta^\star\) be the minimizer. The normal equation follows by differentiating:</p>
+<div class="formula">\[
+\frac{\partial}{\partial\beta}
+\mathbb E[(Y-\beta^\top\psi)^2]
+=-2\mathbb E[\psi(Y-\beta^\top\psi)]
+=0,
+\]</div>
+<p>so</p>
+<div class="formula">\[
+\mathbb E[\psi\psi^\top]\beta^\star
+=\mathbb E[\psi Y].
+\]</div>
+<p>Replacing expectations by \(M\) simulated paths gives</p>
+<div class="formula">\[
+\hat\beta=\left(\Psi^\top\Psi\right)^{-1}\Psi^\top Y.
+\]</div>
+<p>This is why LSM is not a payoff extrapolation: it approximates the conditional expected continuation value.</p>
+</div></details>
+
+<div class="warning"><b>Bias sources:</b> a stopping rule found from the same paths used to average it can look too favorable. Independent training and valuation paths reduce low bias and high bias concerns, while increasing the method's Monte Carlo variance.</div>
+<details class="derivation"><summary>Detailed derivation: backward Bermudan recursion</summary>
+<div class="derivation-body">
+<p>Define \(U_k^m\) as the cumulative future cash flow already selected by path \(m\), translated to the exercise date \(T_k\). For the last exercise \(T_m\),</p>
+<div class="formula">\[
+U_m^m=Z_m^m.
+\]</div>
+<p>At \(T_k\), regress the simulated continuation cash flows on state variables:</p>
+<div class="formula">\[
+\widehat C_k(s)
+=\arg\min_\beta
+\sum_{m=1}^M
+\left[
+\text{discounted future cash flow}_m
+-\beta^\top\psi(S_k^m,A_k^m)
+\right]^2.
+\]</div>
+<p>Choose the stopping rule</p>
+<div class="formula">\[
+\tau_k=
+\begin{cases}
+T_k,&Z_k(S_k)\ge\widehat C_k(S_k),\\
+\tau_{k+1},&Z_k(S_k)&lt;\widehat C_k(S_k).
+\end{cases}
+\]</div>
+<p>Set \(U_k^m=Z_k^m\) for exercise paths and discount and carry \(U_{k+1}^m\) for continuation paths. The final price is the initial discounted sample mean of the cash flow selected by the stopping rule.</p>
+</div></details>
+</section>
+
+<section id="euler">
+<h2>5. Euler schemes for stochastic differential equations</h2>
+<p>Given</p>
+<div class="formula">\[
+dX_t=\mu(X_t,t)\,dt+\sigma(X_t,t)\,dW_t,
+\]</div>
+<p>Euler-Maruyama advances on a time grid \(t_n=n\Delta t\) by</p>
+<div class="formula">\[
+X_{n+1}=X_n+\mu(X_n,t_n)\Delta t+\sigma(X_n,t_n)\sqrt{\Delta t}\,Z_n,
+\qquad Z_n\sim N(0,1).
+\]</div>
+<details class="derivation"><summary>Detailed derivation: first-order Taylor expansion</summary>
+<div class="derivation-body">
+<p>Integrate the SDE over one interval:</p>
+<div class="formula">\[
+X_{n+1}-X_n
+=\int_{t_n}^{t_{n+1}}\mu(X_s,s)\,ds
++\int_{t_n}^{t_{n+1}}\sigma(X_s,s)\,dW_s.
+\]</div>
+<p>Freeze the coefficients at \((X_n,t_n)\). The deterministic integral becomes \(\mu(X_n,t_n)\Delta t\). The stochastic integral becomes \(\sigma(X_n,t_n)(W_{t_{n+1}}-W_{t_n})\), whose distribution is \(\sigma(X_n,t_n)\sqrt{\Delta t}Z_n\). This is exactly Euler-Maruyama.</p>
+</div></details>
+<p><b>Strong convergence:</b> Euler-Maruyama typically converges with strong order \(1/2\) for general Lipschitz diffusions. <b>Weak convergence:</b> it typically has order 1 for expectations and payoff prices.</p>
+<p><b>Log-Euler GBM scheme:</b> under \(dS=\mu Sdt+\sigma S dW\),</p>
+<div class="formula">\[
+S_{n+1}=S_n\exp\left[(\mu-\tfrac12\sigma^2)\Delta t+\sigma\sqrt{\Delta t}Z_n\right].
+\]</div>
+<p><b>Market-rate schemes:</b> an LMM forward-Libor or swap-rate simulation must preserve the positivity of rates. Implementations use lognormal or displaced-lognormal Euler/Itô updates, exact or step-averaged drift corrections, and often piecewise-constant volatility.</p>
+</section>
+
+<section id="rk">
+<h2>6. Runge-Kutta methods</h2>
+<p>Runge-Kutta methods solve ordinary differential equations</p>
+<div class="formula">\[
+\frac{dy}{dt}=f(t,y),\qquad y(t_0)=y_0.
+\]</div>
+<h3>Explicit midpoint / RK2</h3>
+<p>Use a midpoint slope:</p>
+<div class="formula">\[
+\begin{aligned}
+k_1&=f(t_n,y_n),\\
+k_2&=f(t_n+\tfrac12h,y_n+\tfrac12hk_1),\\
+y_{n+1}&=y_n+hk_2.
+\end{aligned}
+\]</div>
+<h3>Runge-Kutta 4</h3>
+<p>RK4 averages four slopes:</p>
+<div class="formula">\[
+\begin{aligned}
+k_1&=f(t_n,y_n),\\
+k_2&=f(t_n+\tfrac12h,y_n+\tfrac12hk_1),\\
+k_3&=f(t_n+\tfrac12h,y_n+\tfrac12hk_2),\\
+k_4&=f(t_n+h,y_n+hk_3),\\
+y_{n+1}&=y_n+\frac h6(k_1+2k_2+2k_3+k_4).
+\end{aligned}
+\]</div>
+<details class="derivation"><summary>Detailed derivation: RK2 midpoint</summary>
+<div class="derivation-body">
+<p>Expand the exact solution by Taylor series:</p>
+<div class="formula">\[
+y(t+h)=y+h f+\frac12h^2(f_t+f_yf)+O(h^3).
+\]</div>
+<p>Estimate the midpoint using Euler:</p>
+<div class="formula">\[
+y+\tfrac12hf
+\]</div>
+<p>and evaluate \(f(t+h/2,y+h f/2)\). A Taylor expansion gives</p>
+<div class="formula">\[
+f(t+h/2,y+hf/2)
+=f+\frac h2f_t+\frac h2f_yf+O(h^2).
+\]</div>
+<p>Multiplying by \(h\) reproduces \(hf+\frac12h^2(f_t+f_yf)\). Hence RK2 has local error \(O(h^3)\) and global error \(O(h^2)\). RK4 similarly matches Taylor terms through fourth order.</p>
+</div></details>
+<p><b>Where Runge-Kutta belongs in rates:</b> solve affine ODE moment systems, calibration equations, deterministic forward curves, or ODEs inside hybrid PDE methods. It is not a substitute for Monte Carlo diffusion when the state law is needed by simulation.</p>
+</section>
+
+<section id="pde">
+<h2>7. Pricing as a backward PDE</h2>
+<p>A low-dimensional swap-rate PDE is most naturally written under the corresponding annuity measure. For a one-factor forward swap rate \(S_k(t)\) with diffusion</p>
+<div class="formula">\[
+dS_k(t)=\sigma_k(t,S_k)dW_t^{A_k},
+\]</div>
+<p>the normalized Bermudan swaption value \(v(S,t)=V(S,t)/A_k(t)\) satisfies, in a continuation region,</p>
+<div class="formula">\[
+\frac{\partial V}{\partial t}
++\frac12\sigma_k(t,S)^2\frac{\partial^2 V}{\partial S^2}=0.
+\]</div>
+<p>There is no \(rV\) discount term because the PDE prices the value relative to the annuity numeraire. The terminal condition is \(V(S,T_n)=(S-K)^+\) or the corresponding swapped-receiver payoff.</p>
+<p>At a Bermudan exercise date \(T_k\), replace the continuation solution by</p>
+<div class="formula">\[
+V(S,T_k^-)=
+\max\{Z_k(S),V(S,T_k^+)\}.
+\]</div>
+<p>This is an obstacle or variational inequality. Define the linear continuation operator</p>
+<div class="formula">\[
+\mathcal L V
+=\frac12\sigma_k(t,S)^2V_{SS}.
+\]</div>
+<p>The PDE becomes \(V_t+\mathcal LV=0\) in continuation regions and \(V=Z\) in exercise regions.</p>
+<details class="derivation"><summary>Detailed derivation: Feynman-Kac to the PDE</summary>
+<div class="derivation-body">
+<p>Itô applied to \(V(S_k(t),t)\) gives</p>
+<div class="formula">\[
+dV=(V_t+\tfrac12\sigma_k^2V_{SS})dt+\sigma_kV_S\,dW^{A_k}.
+\]</div>
+<p>Because \(V/A_k\) is a normalized martingale, its drift is zero in the continuation region:</p>
+<div class="formula">\[
+V_t+\tfrac12\sigma_k(t,S)^2V_{SS}=0.
+\]</div>
+<p>Solving this backward PDE is equivalent to taking the annuity-measure conditional expectation. For a Bermudan constraint, the martingale condition is replaced by a supermartingale inequality away from exercise:</p>
+<div class="formula">\[
+V\ge Z,\qquad V_t+\mathcal LV\le0
+\]</div>
+<p>and equality holds in continuation regions.</p>
+</div></details>
+</section>
+
+<section id="explicit">
+<h2>8. Explicit finite differences</h2>
+<p>Set \(S_i=S_{\min}+i\Delta S\), \(t_n=n\Delta t\), and \(V_i^n\approx V(S_i,t_n)\). For lognormal swap-rate diffusion, central differences give</p>
+<div class="formula">\[
+V_{SS}\approx\frac{V_{i+1}-2V_i+V_{i-1}}{(\Delta S)^2},
+\qquad
+\sigma_i^2=\sigma_k(t_n,S_i)^2S_i^2.
+\]</div>
+<p>Substituting into the backward diffusion equation yields the explicit stencil</p>
+<div class="formula">\[
+V_i^{n+1}
+=(1-\lambda) V_i^n+b^-V_{i-1}^n+b^+V_{i+1}^n,
+\]</div>
+<p>with</p>
+<div class="formula">\[
+b^-=\frac{\sigma_i^2\Delta t}{2(\Delta S)^2},
+\qquad
+b^+=\frac{\sigma_i^2\Delta t}{2(\Delta S)^2},
+\qquad
+\lambda=\frac{\sigma_i^2\Delta t}{(\Delta S)^2}.
+\]</div>
+<p>The precise coefficient signs depend on backward-time discretization. The implementation in the diagram uses the standard forward-time stencil consistent with the PDE.</p>
+<p><b>Stability:</b> explicit schemes impose a CFL restriction. Diffusion stability normally requires \(\sigma^2\Delta t/(\Delta r)^2\le1/2\) for the central-difference heat equation.</p>
+<div class="note"><b>Strength:</b> no linear solve. <b>Weakness:</b> small time steps can make computation prohibitive for fine rate grids.</div>
+</section>
+
+<section id="implicit">
+<h2>9. Implicit finite differences</h2>
+<p>Implicit backward differences evaluate the swap-rate diffusion at the new time level:</p>
+<div class="formula">\[
+-\frac{V_i^{n+1}-V_i^n}{\Delta t}
+=
+\frac12\sigma_i^2S_i^2
+\frac{V_{i+1}^{n}-2V_i^n+V_{i-1}^{n}}{\Delta S^2}.
+\]</div>
+<p>The superscript convention depends on whether \(n\) is future or current. Rearranging creates a tridiagonal system</p>
+<div class="formula">\[
+a_iV_{i-1}^{n}+b_iV_i^n+c_iV_{i+1}^{n}=d_i.
+\]</div>
+<p>A Thomas algorithm solves it in \(O(M)\) operations for \(M\) rate nodes.</p>
+<details class="derivation"><summary>Detailed derivation: tridiagonal coefficients</summary>
+<div class="derivation-body">
+<p>For a backward step, define the known future vector \(V^{n+1}\). The spatial operator at level \(n\) has</p>
+<div class="formula">\[
+a_i=-\frac{\sigma_i^2S_i^2\Delta t}{2(\Delta S)^2},
+\qquad
+c_i=-\frac{\sigma_i^2S_i^2\Delta t}{2(\Delta S)^2}.
+\]</div>
+<p>After moving the terms to the left-hand side, the diagonal and right side are</p>
+<div class="formula">\[
+b_i=1+\frac{\sigma_i^2S_i^2\Delta t}{(\Delta S)^2},
+\qquad d_i=V_i^{n+1}.
+\]</div>
+<p>The exact sign convention may change with the time variable, but the structure remains tridiagonal.</p>
+</div></details>
+<p><b>Strength:</b> no CFL restriction for linear diffusion problems. <b>Weakness:</b> each step requires a linear solve and first-order time accuracy.</p>
+</section>
+
+<section id="cn">
+<h2>10. Crank-Nicolson</h2>
+<p>Crank-Nicolson averages explicit and implicit spatial operators:</p>
+<div class="formula">\[
+\frac{V_i^{n+1}-V_i^n}{\Delta t}
+=
+\frac12\left[(\mathcal LV)_i^n+(\mathcal LV)_i^{n+1}\right].
+\]</div>
+<p>This gives</p>
+<div class="formula">\[
+\left(I-\tfrac12\Delta t\mathcal L\right)V^n
+=
+\left(I+\tfrac12\Delta t\mathcal L\right)V^{n+1}.
+\]</div>
+<p>It is second order in time and space for smooth solutions and retains the tridiagonal structure. At Bermudan dates, after solving the continuation vector, apply</p>
+<div class="formula">\[
+V_i^n=\max(Z_i^n,V_i^{n,\text{continuation}})
+\]</div>
+<p>for each rate node.</p>
+<p><b>Rannacher smoothing:</b> for nonsmooth swaption payoffs, take the first one or two steps using backward Euler, then switch to Crank-Nicolson. This suppresses the short-term oscillations common when a payoff has a kink.</p>
+</section>
+
+<section id="simulation">
+<h2>11. Interactive numerical simulations</h2>
+<h3>A. HJM forward-curve scenarios</h3>
+<p>This diagram visualizes simulated forward-curve shocks. In HJM, each shock has an associated no-arbitrage drift; changing the volatility and factor tilt changes both the curve distribution and the discount-factor distribution.</p>
+<div class="controls">
+<label>HJM factor tilt<input id="mcA" type="range" min="-0.5" max="1" step="0.05" value="0.5"></label>
+<label>Forward volatility (%)<input id="mcSig" type="range" min="0.005" max="0.04" step="0.005" value="0.02"></label>
+<label>Paths<select id="mcCount"><option>20</option><option selected>50</option><option>100</option></select></label>
+<button id="mcRun">Resample paths</button>
+</div>
+<canvas id="mcCanvas"></canvas>
+
+<h3>B. Euler-Maruyama versus exact GBM</h3>
+<p>The exact lognormal GBM solution is compared with Euler-Maruyama in log-space. The relative error is shown for a reduced or refined time step.</p>
+<div class="controls">
+<label>Time step<select id="eulerStep"><option value="0.5">0.50</option><option value="0.25" selected>0.25</option><option value="0.1">0.10</option><option value="0.05">0.05</option></select></label>
+<button id="eulerRun">Draw trajectories</button>
+</div>
+<canvas id="eulerCanvas"></canvas>
+
+<h3>C. Runge-Kutta 2 versus Runge-Kutta 4</h3>
+<p>This solves \(dy/dt= y(1-y)\) approximately, with exact logistic solution \(y(t)=1/(1+e^{-t})\) when \(y(0)=1/2\).</p>
+<div class="controls">
+<label>Step size<select id="rkStep"><option value="0.5">0.50</option><option value="0.25" selected>0.25</option><option value="0.1">0.10</option></select></label>
+<button id="rkRun">Compare solutions</button>
+</div>
+<canvas id="rkCanvas"></canvas>
+
+<h3>D. PDE stencil heat map</h3>
+<p>The grid illustrates backward value propagation and pointwise \(\max(Z,V_{\rm continuation})\) exercise. Red indicates high exercise value and blue indicates continuation.</p>
+<canvas id="pdeCanvas"></canvas>
+</section>
+
+<section id="comparison">
+<h2>12. Strengths and limitations</h2>
+<table>
+<thead><tr><th>Model/method</th><th>When it is strong</th><th>Where it fails or needs care</th></tr></thead>
+<tbody>
+<tr><td>Monte Carlo</td><td>Many factors, market-risk simulation, callable payoffs with path-dependent schedules</td><td>Exercise regression, slow convergence, high computation and sample-path bias</td></tr>
+<tr><td>Euler-Maruyama</td><td>Fast SDE path generation under weak regularity assumptions</td><td>Strong accuracy is limited; positivity needs special treatment</td></tr>
+<tr><td>RK2/RK4</td><td>Deterministic ODEs, moments, calibration, forward curves</td><td>Not itself a stochastic pricing engine</td></tr>
+<tr><td>Explicit PDE</td><td>Teaching and 1-factor prototypes</td><td>Small time steps and CFL instability</td></tr>
+<tr><td>Implicit PDE</td><td>Stable one-factor pricing and nonsmooth boundary treatments</td><td>First-order time error unless combined with refinement or higher-order schemes</td></tr>
+<tr><td>Crank-Nicolson</td><td>High-accuracy smooth one-factor PDEs</td><td>Nonsmooth payoff oscillations; needs Rannacher smoothing</td></tr>
+<tr><td>LSM</td><td>High-dimensional Bermudan exercise</td><td>Basis misspecification and in-sample/exercise bias</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="workflow">
+<h2>13. Recommended workflow for a Bermudan swaption</h2>
+<ol>
+<li><b>Specify the model.</b> Choose HJM forward-curve dynamics or LMM/swap-market dynamics and calibrate to the discount curve and volatility surface.</li>
+<li><b>Define exercise and cash-flow dates.</b> Map all swap cash flows and reset schedules to a discrete grid.</li>
+<li><b>Generate or solve the state process.</b> Use Monte Carlo for high-dimensional models or PDE/trees for low-dimensional models.</li>
+<li><b>Apply backward stopping.</b> At each exercise date, compare immediate swap value with fitted or computed continuation value.</li>
+<li><b>Control the grid.</b> Refine the state, time, or basis grid and verify convergence.</li>
+<li><b>Check limits.</b> Compare European option bounds, low/high exercise-frequency limits, and independent Monte Carlo/PDE prices.</li>
+<li><b>Reduce bias.</b> Use independent training and valuation paths for LSM, and Rannacher smoothing for Crank-Nicolson.</li>
+</ol>
+<div class="warning"><b>Final caution:</b> a numerical result is only as reliable as the calibrated state model, the discounting measure, the exercise convention, and the implementation of cash flows. More grid points do not repair an incorrect model.</div>
+</section>
+</main>
+<script>
+function setupCanvas(canvas){const dpr=window.devicePixelRatio||1;const r=canvas.getBoundingClientRect();const width=Math.max(1,Math.floor(r.width));const height=Math.max(1,Math.floor(r.height));canvas.width=width*dpr;canvas.height=height*dpr;const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,height);return {c,w:width,h:height}}
+function rngNormal(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function axis(c,w,h,xmin,xmax,ymin,ymax){c.strokeStyle="#ccd6df";c.fillStyle="#555";c.lineWidth=1;c.font="12px Arial";for(let i=0;i<=5;i++){const x=i*w/5;c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();c.fillText((xmin+(xmax-xmin)*i/5).toFixed(1),x+3,h-6)}for(let i=0;i<=5;i++){const y=i*h/5;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}c.strokeStyle="#39414a";c.beginPath();c.moveTo(0,h-22);c.lineTo(w,h-22);c.stroke()}
+function drawMC(){
+ const ca=document.getElementById("mcCanvas"),o=setupCanvas(ca),c=o.c,w=o.w,h=o.h;c.clearRect(0,0,w,h);
+ const tilt=+mcA.value,sigma=+mcSig.value,n=+mcCount.value;
+ axis(c,w,h,0,30,0.01,0.07);c.strokeStyle="#315cfd";c.lineWidth=1;
+ for(let p=0;p<n;p++){
+  c.beginPath();
+  const shock=rngNormal();
+  for(let k=0;k<=60;k++){
+   const maturity=k/2;
+   const base=.038+.006*Math.exp(-maturity/8)+.003*Math.sin(Math.min(maturity/4,Math.PI));
+   const factor=(0.6+tilt*(maturity/30))*Math.exp(-maturity/20);
+   const forward=Math.max(.01,Math.min(.07,base+sigma*Math.sqrt(3)*shock*factor));
+   const x=maturity/30*w;
+   const y=h-22-(forward-.01)/.06*(h-40);
+   if(k===0)c.moveTo(x,y);else c.lineTo(x,y);
+  }
+  c.stroke();
+ }
+ c.fillStyle="#191970";c.fillText("HJM simulated instantaneous forward curves",8,18);
+}
+function drawEuler(){
+ const ca=document.getElementById("eulerCanvas"),o=setupCanvas(ca),c=o.c,w=o.w,h=o.h;c.clearRect(0,0,w,h);
+ const dt=+eulerStep.value,T=2,mu=.08,sigma=.25,S0=1;axis(c,w,h,0,T,.5,1.7);
+ c.strokeStyle="#23823f";c.lineWidth=2;c.beginPath();
+ for(let i=0;i<=300;i++){let t=i/300*T,x=S0*Math.exp((mu-.5*sigma*sigma)*t);let y=(x-.5)/(1.2)*(h-40);c.lineTo(t/T*w,h-22-y)}c.stroke();
+ c.strokeStyle="#b92d2d";c.lineWidth=2;
+ let x=S0;c.beginPath();c.moveTo(0,h-22-((x-.5)/1.2)*(h-40));for(let t=dt;t<=T+1e-9;t+=dt){x*=Math.exp((mu-.5*sigma*sigma)*dt+sigma*rngNormal()*Math.sqrt(dt));let px=t/T*w,py=h-22-((x-.5)/1.2)*(h-40);c.lineTo(px,py)}c.stroke();
+ c.fillStyle="#23823f";c.fillText("Exact GBM",8,18);c.fillStyle="#b92d2d";c.fillText("Euler-Maruyama",105,18);
+}
+function drawRK(){
+ const ca=document.getElementById("rkCanvas"),o=setupCanvas(ca),c=o.c,w=o.w,h=o.h;c.clearRect(0,0,w,h);
+ const step=+rkStep.value,T=5;axis(c,w,h,0,T,0,1);
+ function rk2(){let y=.5,res=[[0,.5]];for(let t=0;t<T-1e-9;t+=step){let k1=y*(1-y),k2=(y+step*.5*k1)*(1-y-step*.5*k1);y+=step*k2;res.push([Math.min(T,t+step),y]);}return res}
+ function rk4(){let y=.5,res=[[0,.5]];for(let t=0;t<T-1e-9;t+=step){let k1=y*(1-y),k2=(y+step*.5*k1)*(1-(y+step*.5*k1)),k3=(y+step*.5*k2)*(1-(y+step*.5*k2)),k4=(y+step*k3)*(1-(y+step*k3));y+=step*(k1+2*k2+2*k3+k4)/6;res.push([Math.min(T,t+step),y]);}return res}
+ c.lineWidth=2;c.strokeStyle="#23823f";c.beginPath();for(let i=0;i<=300;i++){let t=i/300*T,y=1/(1+Math.exp(-t));c.lineTo(t/T*w,h-22-y*(h-40))}c.stroke();
+ c.strokeStyle="#315cfd";let a=rk2();c.beginPath();a.forEach((p,i)=>i?c.lineTo(p[0]/T*w,h-22-p[1]*(h-40)):c.moveTo(0,h-22-p[1]*(h-40)));c.stroke();
+ c.strokeStyle="#b92d2d";let b=rk4();c.beginPath();b.forEach((p,i)=>i?c.lineTo(p[0]/T*w,h-22-p[1]*(h-40)):c.moveTo(0,h-22-p[1]*(h-40)));c.stroke();
+ c.fillStyle="#23823f";c.fillText("Exact",8,18);c.fillStyle="#315cfd";c.fillText("RK2",55,18);c.fillStyle="#b92d2d";c.fillText("RK4",95,18);
+}
+function drawPDE(){
+ const ca=document.getElementById("pdeCanvas"),o=setupCanvas(ca),c=o.c,w=o.w,h=o.h;c.clearRect(0,0,w,h);
+ const nx=28,ny=18,left=55,top=24,pw=w-left-20,ph=h-top-35;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let r=i/(nx-1),t=j/(ny-1),pay=Math.max(0,1-r*.8),cont=.35+.65*t*(1-r*.3),v= j>ny*.55 ? Math.max(pay,cont):cont;let red=Math.round(255*Math.min(1,v));let blue=255-Math.round(255*Math.min(1,v));c.fillStyle="rgb("+red+",70,"+blue+")";c.fillRect(left+i*pw/nx,top+j*ph/ny,pw/nx+1,ph/ny+1)}
+ c.fillStyle="#191970";c.fillText("Illustrative Bermudan exercise region",left,16);c.fillStyle="#555";c.fillText("Low rate",left,h-8);c.fillText("High rate",left+pw-52,h-8);
+ c.fillStyle="#fff";c.fillText("Lighter continuation / red exercise",left+pw/2-95,h-8);
+}
+function redrawAll(){drawMC();drawEuler();drawRK();drawPDE()}
+window.addEventListener("load",redrawAll);
+window.requestAnimationFrame(redrawAll);
+document.getElementById("mcRun").onclick=drawMC;document.getElementById("eulerRun").onclick=drawEuler;document.getElementById("rkRun").onclick=drawRK;
+["mcA","mcSig","mcCount","eulerStep","rkStep"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{if(id.startsWith("mc"))drawMC();if(id.startsWith("euler"))drawEuler();if(id.startsWith("rk"))drawRK()}));
+let resizeTimer;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(redrawAll,120)});
+</script>
+<script src="/site-navbar.js"></script></body>
+</html>

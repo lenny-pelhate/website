@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Additional Brainteasers</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [["\\(", "\\)"]],
+                displayMath: [["\\[", "\\]"]]
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            max-width: none;
+            margin: 40px 2.5vw 40px 27vw;
+            padding: 0 2vw;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            background: #f4f4f4;
+            color: #121212;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .card p.question {
+            background: #eaf4fb;
+            border-left: 4px solid #4f86b9;
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin-left: 0;
+            margin-right: 0;
+        }
+        details.solution {
+            border: 1px solid #d7e0e8;
+            border-radius: 6px;
+            background: #fafbfc;
+            margin-top: 14px;
+        }
+        details.solution > summary {
+            cursor: pointer;
+            color: #191970;
+            font-weight: bold;
+            padding: 10px 14px;
+            user-select: none;
+        }
+        details.solution > summary:hover {
+            background: #eef3f7;
+        }
+        details.solution > .solution-content {
+            border-top: 1px solid #d7e0e8;
+            padding: 14px 16px 4px;
+        }
+        h1 {
+            text-align: center;
+        }
+        h2 {
+            color: #191970;
+            border-bottom: 2px solid #191970;
+            padding-bottom: 6px;
+        }
+        .cost-plot {
+            margin: 24px 0;
+            padding: 16px;
+            border: 1px solid #d6dae1;
+            border-radius: 8px;
+            background: #fafbfc;
+        }
+        .cost-plot-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .cost-plot input[type="range"] {
+            width: min(520px, 70%);
+        }
+        #costPlot {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        #costStats {
+            margin: 8px 0 0;
+            font-weight: bold;
+        }
+        .brainteaser-nav {
+            position: fixed;
+            left: 2vw;
+            top: 58px;
+            width: 24vw;
+            max-height: calc(100vh - 74px);
+            overflow-y: auto;
+            box-sizing: border-box;
+            background: white;
+            border: 1px solid #d6dae1;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 16px;
+        }
+        .brainteaser-nav h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            text-align: left;
+        }
+        .brainteaser-nav ol {
+            margin: 0;
+            padding-left: 22px;
+        }
+        .brainteaser-nav li {
+            margin: 8px 0;
+        }
+        .brainteaser-nav a {
+            color: #191970;
+            text-decoration: none;
+            line-height: 1.35;
+        }
+        .brainteaser-nav a:hover {
+            text-decoration: underline;
+        }
+        .craps-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+        .craps-table th,
+        .craps-table td {
+            border: 1px solid #aab2ba;
+            padding: 8px 10px;
+            text-align: center;
+        }
+        .craps-table th {
+            background: #eef1f4;
+            color: #191970;
+        }
+        article[id] {
+            scroll-margin-top: 20px;
+        }
+        @media (max-width: 1050px) {
+            body {
+                margin: 40px 2vw 40px 27vw;
+                padding: 0 2vw;
+            }
+            .brainteaser-nav {
+                position: fixed;
+                left: 2vw;
+                top: 58px;
+                width: 24vw;
+                max-height: calc(100vh - 74px);
+                margin: 0;
+            }
+        }
+        @media (max-width: 800px) {
+            body {
+                margin: 0;
+                padding: 16px;
+            }
+            .brainteaser-nav {
+                position: static;
+                width: 100%;
+                max-height: none;
+                margin-bottom: 20px;
+                left: auto;
+                top: auto;
+            }
+        }
+        .symmetry-diagram {
+            max-width: 440px;
+            margin: 20px auto;
+            text-align: center;
+        }
+        .symmetry-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 320px;
+            height: 320px;
+            margin: 12px auto;
+            border: 2px solid #4b5563;
+        }
+        .symmetry-grid span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(18px, 5vw, 28px);
+            border: 0.5px solid #aab2ba;
+        }
+        .symmetry-grid span.light { background: #f1eee7; }
+        .symmetry-grid span.dark { background: #a6b5c2; }
+        .symmetry-grid span.alice {
+            background: #2d9b53;
+            color: white;
+        }
+        .symmetry-grid span.bob {
+            background: #d64545;
+            color: white;
+        }
+        .symmetry-arrow {
+            display: inline-block;
+            margin: 4px 8px;
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: #191970;
+        }
+    </style>
+</head>
+<body>
+    <nav class="brainteaser-nav" aria-label="Brainteaser navigation">
+        <h2>Brainteasers</h2>
+        <ol>
+            <li><a href="#brainteaser-1">Distance from the center</a></li>
+            <li><a href="#brainteaser-2">Optimal choice on [0, 924]</a></li>
+            <li><a href="#brainteaser-3">Auction bidding</a></li>
+            <li><a href="#brainteaser-4">Perfect square of \(p^p\)</a></li>
+            <li><a href="#brainteaser-5">Knights on an 8×8 board</a></li>
+            <li><a href="#brainteaser-6">Permutations with neighboring predecessors</a></li>
+            <li><a href="#brainteaser-7" style="color: #d64545;">Drunk passengers</a></li>
+            <li><a href="#brainteaser-8">Tennis tournament games</a></li>
+            <li><a href="#brainteaser-9">Odd stopping roll</a></li>
+            <li><a href="#brainteaser-10">Coin-flip betting (Kelly Criterion)</a></li>
+            <li><a href="#brainteaser-11">Consecutive sixes</a></li>
+            <li><a href="#brainteaser-12">Urn betting game</a></li>
+            <li><a href="#brainteaser-13">Probability of winning at craps</a></li>
+            <li><a href="#brainteaser-14">Roulette number bet</a></li>
+            <li><a href="#brainteaser-15">Penny on a ruled table</a></li>
+            <li><a href="#brainteaser-16">Three-person jury</a></li>
+            <li><a href="#brainteaser-17">Fair coin from a biased coin</a></li>
+            <li><a href="#brainteaser-18">Expected winning at Chuck-a-Luck</a></li>
+            <li><a href="#brainteaser-19">Red and blue socks</a></li>
+            <li><a href="#brainteaser-20">Three-set tennis match</a></li>
+        </ol>
+    </nav>
+
+    <h1>Additional Brainteasers</h1>
+
+    <article class="card" id="brainteaser-1">
+        <h2>1. Expected distance from the center of a unit disk</h2>
+
+        <p><strong>Question:</strong> A point is chosen uniformly from the unit disk. What is the expected value of its distance from the center of the disk?</p>
+
+        <h3>1. Intuitive solution</h3>
+        <p>
+            There is more area far from the center than near it: the disk can be split into thin concentric rings.
+            A ring at radius \(r\) has area approximately \(2\pi r\,dr\), so points in a ring are weighted proportionally
+            to \(r\). The distance is \(r\), while the weight is also proportional to \(r\).
+            Therefore, averaging \(r\) over the disk gives \(r^2\) inside the integral, which leads to
+            \[
+                \mathbb E[R]=\frac{2}{3}.
+            \]
+        </p>
+
+        <h3>2. Detailed mathematical proof</h3>
+        <p>
+            Let the selected point be \((X,Y)\), and define \(R=\sqrt{X^2+Y^2}\).
+            Uniform selection means the probability density is constant over the unit disk:
+        </p>
+        <p>
+            \[
+                f_{X,Y}(x,y)=
+                \begin{cases}
+                    \frac{1}{\pi}, & x^2+y^2\leq 1,\\
+                    0, & \text{otherwise}.
+                \end{cases}
+            \]
+        </p>
+        <p>Using polar coordinates, \(x=r\cos\theta\), \(y=r\sin\theta\), and \(dx\,dy=r\,dr\,d\theta\):</p>
+        <p>
+            \[
+                \mathbb E[R]
+                =\int_0^{2\pi}\int_0^1
+                r\left(\frac{1}{\pi}\right)
+                r\,dr\,d\theta.
+            \]
+        </p>
+        <p>
+            Since the point's distance is \(r\), and its area element is \(r\,dr\,d\theta\),
+        </p>
+        <p>
+            \[
+                \mathbb E[R]
+                =\frac{1}{\pi}
+                \int_0^{2\pi}\int_0^1 r^2\,dr\,d\theta
+                =\frac{1}{\pi}
+                \int_0^{2\pi}
+                \left[\frac{r^3}{3}\right]_0^1 d\theta
+                =\frac{1}{\pi}\int_0^{2\pi}\frac{1}{3}\,d\theta
+                =\frac{2}{3}.
+            \]
+        </p>
+        <p><strong>Answer:</strong> \(\boxed{\mathbb E[R]=\frac{2}{3}}\).</p>
+    </article>
+
+    <article class="card" id="brainteaser-2">
+        <h2>2. Optimal choice on [0, 924]</h2>
+
+        <p>
+            <strong>Question:</strong> You must pick a real number \(X\) between 0 and 924.
+            A number \(Y\) is uniformly and randomly selected in the same range.
+            If \(X&gt;Y\), you pay the square of the difference:
+            \[
+                (X-Y)^2.
+            \]
+            If \(X&lt;Y\), you pay double the difference:
+            \[
+                2(Y-X).
+            \]
+            Which value of \(X\) minimizes the expected payment?
+        </p>
+
+        <h3>1. Intuitive solution</h3>
+        <p>
+            We want a point that balances two kinds of costs. When \(Y&gt;X\), which occurs on the
+            \(924-X\) part of the interval, the cost grows linearly with the distance. When \(Y&lt;X\),
+            which occurs on the \(X\) part of the interval, the cost grows quadratically.
+        </p>
+        <p>
+            As \(X\) moves right, the point sits below larger values of \(Y\) less often, but the
+            quadratic penalty for \(Y&lt;X\) becomes more severe. The optimal point is found where
+            a small move to the right increases and decreases these two effects by the same amount.
+        </p>
+        <p>
+            The derivative calculation below shows that the optimal point is
+            \[
+                X=42.
+            \]
+        </p>
+
+        <div class="cost-plot">
+            <div class="cost-plot-controls">
+                <label for="xCursor"><strong>X:</strong></label>
+                <input id="xCursor" type="range" min="0" max="924" value="42" step="1">
+                <output id="xValue" for="xCursor">42</output>
+            </div>
+            <svg id="costPlot" viewBox="0 0 820 390" role="img" aria-label="Cost curve for each possible value of Y"></svg>
+            <p id="costStats"></p>
+        </div>
+
+        <h3>2. Detailed mathematical proof</h3>
+        <p>
+            Because \(Y\sim\mathrm{Uniform}(0,924)\), its density is
+            \[
+                f_Y(y)=\frac{1}{924},\qquad 0\leq y\leq 924.
+            \]
+            The expected cost for a fixed \(X\) is
+            \[
+                C(X)
+                =
+                \frac{1}{924}
+                \left[
+                    \int_0^X (X-y)^2\,dy
+                    +
+                    \int_X^{924} 2(y-X)\,dy
+                \right].
+            \]
+        </p>
+        <p>Evaluate the first integral:</p>
+        <p>
+            \[
+                \int_0^X (X-y)^2\,dy
+                =
+                \left[
+                    -\frac{(X-y)^3}{3}
+                \right]_0^X
+                =
+                \frac{X^3}{3}.
+            \]
+        </p>
+        <p>Evaluate the second integral:</p>
+        <p>
+            \[
+                \int_X^{924} 2(y-X)\,dy
+                =
+                \left[(y-X)^2\right]_X^{924}
+                =
+                (924-X)^2.
+            \]
+        </p>
+        <p>Thus</p>
+        <p>
+            \[
+                C(X)
+                =
+                \frac{1}{924}
+                \left[
+                    \frac{X^3}{3}
+                    +(924-X)^2
+                \right].
+            \]
+        </p>
+        <p>For \(X\in[0,924]\), differentiate:</p>
+        <p>
+            \[
+                C'(X)
+                =
+                \frac{1}{924}
+                \left[
+                    X^2-2(924-X)
+                \right]
+                =
+                \frac{X^2+2X-1848}{924}.
+            \]
+        </p>
+        <p>
+            Solve \(C'(X)=0\):
+            \[
+                X^2+2X-1848=0.
+            \]
+            Using the quadratic formula,
+            \[
+                X
+                =
+                \frac{-2\pm\sqrt{4+7392}}{2}
+                =
+                -1\pm\sqrt{1849}
+                =
+                -1\pm43.
+            \]
+        </p>
+        <p>
+            The possible roots are \(42\) and \(-44\). Since \(X\) must lie in
+            \([0,924]\), the only candidate is
+            \[
+                X=42.
+            \]
+        </p>
+        <p>
+            The second derivative is
+            \[
+                C''(X)=\frac{2X+2}{924}>0
+            \]
+            for every \(X\geq0\). Therefore \(C(X)\) is strictly convex on the interval,
+            so \(X=42\) is the unique global minimum.
+        </p>
+        <p><strong>Answer:</strong> \(\boxed{X=42}\).</p>
+    </article>
+
+    <article class="card" id="brainteaser-3">
+        <h2>3. Auction bidding for a painting</h2>
+
+        <p>
+            <strong>Question:</strong> You are bidding for a painting whose value \(V\) is uniformly distributed
+            between \(\$0\) and \(\$100{,}000\). If your bid \(b\) is greater than the value, you win and sell
+            the painting for \(1.5V\). What bid maximizes your profit? If you cannot profit, bid \(\$0\).
+        </p>
+
+        <h3>1. Intuitive solution</h3>
+        <p>
+            Conditional on winning, the painting's value is uniformly distributed from \(\$0\) to \(b\).
+            Therefore, the average value conditional on a win is \(b/2\), and the expected resale value is
+            \[
+                1.5\left(\frac{b}{2}\right)=0.75b.
+            \]
+            You pay \(b\) to acquire the painting, so the expected profit conditional on winning is
+            \[
+                0.75b-b=-0.25b<0.
+            \]
+            Your bid is always too high relative to the average value of a painting you win.
+            A positive bid therefore leads to an expected loss, while bidding zero gives an expected profit of zero.
+        </p>
+        <p><strong>Answer:</strong> \(\boxed{b=\$0}\).</p>
+
+        <h3>2. Detailed mathematical proof</h3>
+        <p>
+            Let \(V\sim\mathrm{Uniform}(0,100{,}000)\). The probability of winning with bid \(b\in[0,100{,}000]\) is
+            \[
+                \mathbb P(V \lt b)=\frac{b}{100{,}000}.
+            \]
+        </p>
+        <p>
+            The expected profit for a fixed bid is
+            \[
+                \Pi(b)
+                =
+                \int_0^b (1.5v-b)\frac{1}{100{,}000}\,dv.
+            \]
+            Evaluating the integral,
+            \[
+                \Pi(b)
+                =
+                \frac{1}{100{,}000}
+                \left[
+                    1.5\frac{v^2}{2}-bv
+                \right]_0^b
+                =
+                \frac{1}{100{,}000}
+                (0.75b^2-b^2)
+                =
+                -\frac{b^2}{400{,}000}.
+            \]
+        </p>
+        <p>
+            This is strictly negative for every \(b>0\). The only nonnegative-profit choice is therefore
+            \[
+                b=0,
+            \]
+            for which the auction has no trade and
+            \[
+                \Pi(0)=0.
+            \]
+        </p>
+        <p><strong>Final answer:</strong> \(\boxed{\text{Bid } \$0}\).</p>
+    </article>
+
+    <article class="card" id="brainteaser-4">
+        <h2>4. Perfect square of \(p^p\)</h2>
+
+        <p>
+            <strong>Question:</strong> We randomly select an integer \(p\) between 100 and 400, inclusive.
+            What is the probability that \(p^p\) is a perfect square?
+        </p>
+
+        <h3>Intuitive solution</h3>
+        <p>
+            If \(p\) is even, the exponent \(p\) already makes every prime factor of \(p^p\) occur an even
+            number of times. For example,
+            \[
+                p=12=2^2\cdot3,\qquad p^p=(2^2\cdot3)^{12}=2^{24}3^{12},
+            \]
+            and both exponents are even.
+        </p>
+        <p>
+            If \(p\) is odd, \(p\) itself is odd, so the exponents in \(p^p\) have the same parity as the
+            exponents in \(p\). Thus \(p^p\) is a square exactly when \(p\) is a square.
+        </p>
+        <p>
+            The interval contains 301 integers, 151 even integers, and 5 odd perfect squares:
+            \(121,169,225,289,361\). Therefore,
+            \[
+                \frac{151+5}{301}=\frac{156}{301}\approx0.51827.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-5">
+        <h2>5. Knights on an 8×8 board</h2>
+
+        <p>
+            <strong>Question:</strong> We have an 8×8 grid. Alice and Bob take turns placing knights on the grid.
+            A knight must be placed on an empty square that is not attacked by any previously placed knight.
+            If Alice goes first, who has a winning strategy under optimal play?
+        </p>
+
+        <h3>Intuitive solution</h3>
+        <p>
+            Whatever move Alice makes, <strong>Bob can reply using either
+            180° rotational symmetry or axial symmetry</strong>. With rotational symmetry, Bob places his
+            knight on the square obtained by rotating Alice's square halfway around the board's center.
+            With axial symmetry, Bob uses the square reflected across a chosen horizontal or vertical axis.
+            In either case, the paired squares are never a knight's move apart.
+        </p>
+
+        <div class="symmetry-diagram" aria-label="8 by 8 grid showing 180 degree rotational symmetry">
+            <div id="knightSymmetryGrid" class="symmetry-grid"></div>
+            <div>
+                <span class="symmetry-arrow">↻ 180° ↺</span>
+            </div>
+            <p>
+                Green: Alice's knight on \(C3\).<br>
+                Red: Bob's paired knight on \(F6\).<br>
+                Rotating by 180° or reflecting across an axis sends each square to a paired opposite square.
+            </p>
+        </div>
+
+        <p>
+            Bob's reply is always legal. Rotational symmetry keeps the board configuration paired:
+            every knight Alice places has a corresponding empty square for Bob, and that square is not
+            attacked by Alice's knight or by any existing knight. Otherwise, rotating the attack back
+            would show that Alice's new knight was already attacked, contradicting a legal move.
+        </p>
+        <p>
+            Since the 64 squares form 32 rotational pairs and Bob always gets the second move in each pair,
+            Bob can always respond to Alice. After Alice eventually has no legal move, Bob has just made
+            the final legal move.
+        </p>
+        <p><strong>Answer:</strong> \(\boxed{\text{Bob wins using either axial or 180° rotational symmetry}}\).</p>
+    </article>
+
+    <article class="card" id="brainteaser-6">
+        <h2>6. Permutations with neighboring predecessors</h2>
+        <p>
+            <strong>Question:</strong> How many permutations of
+            \(\{1,2,3,\ldots,9\}\) are there such that every number after the first differs by at
+            most 1 from some number already on its left?
+        </p>
+
+        <h3>1. Intuitive solution</h3>
+        <p>
+            A useful claim is that <strong>the last number must be 1 or 9</strong>. After any initial
+            number is placed, the used values must form a consecutive block. The new values can only
+            enter at the left boundary or the right boundary. If the last number were not 1 or 9,
+            both boundary values needed to complete the block could not produce a final new number,
+            so the permutation could not finish legally. The final number is determined from all previously placed numbers, so we have:
+        </p>
+        <p>
+            \[
+                2^8=256.
+            \]
+        </p>
+        <p><strong>Answer:</strong> \(\boxed{256}\).</p>
+
+        <h3>2. Detailed mathematical proof</h3>
+        <p>
+            Let the set of values appearing in the first \(t\) positions be a consecutive interval
+            \(\{m,m+1,\ldots,M\}\). The next value cannot repeat an existing value, and it must differ
+            by at most 1 from an existing value. Therefore the only possibilities are
+            \[
+                m-1 \quad\text{or}\quad M+1,
+            \]
+            provided they exist.
+        </p>
+        <p>
+            After choosing \(a_1=k\), every valid permutation is uniquely determined by an ordering of
+            \(k-1\) left expansions and \(9-k\) right expansions. There are \(8\) expansion moves
+            in total, so choose which \(k-1\) positions are left moves:
+            \[
+                \binom{8}{k-1}.
+            \]
+            Conversely, every such sequence produces a distinct valid permutation.
+        </p>
+        <p>
+            The total number is therefore
+            \[
+                \sum_{k=1}^{9}\binom{8}{k-1}
+                =\sum_{j=0}^{8}\binom8j
+                =(1+1)^8
+                =256.
+            \]
+        </p>
+        <p><strong>Final answer:</strong> \(\boxed{256}\) permutations.</p>
+    </article>
+
+    <article class="card" id="brainteaser-7">
+        <h2>7. Drunk passengers boarding a plane</h2>
+        <p>
+            <strong>Question:</strong> 50 passengers are boarding a plane with 50 seats, where each passenger is assigned to seat i.
+            However, the first 10 passengers to board the plane are drunk and select a random unoccupied seat.
+            Every subsequent passenger sits in their assigned seat if it is still available; otherwise,
+            they choose a random seat from the remaining unoccupied seats.
+            What is the expected number of passengers who end up sitting at their assigned seats?
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-8">
+        <h2>8. Tennis tournament elimination</h2>
+        <p>
+            <strong>Question:</strong> If there are 128 participants in a tennis tournament with direct eliminations,
+            how many games will the winner play?
+        </p>
+        <p>
+            <strong>Solution:</strong> The tournament has \(\log_2(128)=7\) rounds:
+            128 → 64 → 32 → 16 → 8 → 4 → 2 → 1.
+            The winner plays one game in each round.
+        </p>
+        <p><strong>Final answer:</strong> \(\boxed{7}\) games.</p>
+    </article>
+
+    <article class="card" id="brainteaser-9">
+        <h2>9. Rolling 3, 4, 5 consecutively</h2>
+        <p>
+            <strong>Question:</strong> You keep rolling a fair die until you roll a 3, then a 4, then a 5
+            in that order consecutively on three rolls. What is the probability that you rolled the die
+            an odd number of times?
+        </p>
+        <p>
+            <strong>Solution:</strong> Let \(D_i\) be the probability that the stopping roll is odd minus
+            the probability that it is even, given that the longest suffix of the rolls matching the start
+            of \(345\) has length \(i\). Thus, \(i=0,1,2\) represents no suffix, suffix 3, and suffix 34,
+            respectively. Accounting for the possible transitions gives
+            \[
+            \begin{aligned}
+            D_0 &= -\tfrac16D_1-\tfrac56D_0,\\
+            D_1 &= -\tfrac16D_1-\tfrac16D_2-\tfrac46D_0,\\
+            D_2 &= \tfrac16-\tfrac16D_1-\tfrac46D_0.
+            \end{aligned}
+            \]
+            Solving yields \(D_0=\tfrac1{431}\).
+        </p>
+        <p>
+            If \(P_{\text{odd}}\) and \(P_{\text{even}}\) are the two probabilities, then
+            \(P_{\text{odd}}+P_{\text{even}}=1\) and
+            \(P_{\text{odd}}-P_{\text{even}}=\tfrac1{431}\). Therefore,
+            \(P_{\text{odd}}=\tfrac{216}{431}\).
+        </p>
+        <p><strong>Final answer:</strong> \(\boxed{\tfrac{216}{431}}\).</p>
+    </article>
+
+    <article class="card" id="brainteaser-10">
+        <h2>10. Fair coin betting</h2>
+        <p>
+            <strong>Question:</strong> Suppose you have \$100 and are betting on a fair coin flip.
+            Before each flip, you make a bet \(B\) of up to the amount of money you currently have.
+            If you win, you receive 2 times your bet plus your original bet back; if you lose,
+            you lose the entire bet. You flip the coin 100 times. What bet size at each flip maximizes
+            long-run expected winnings?
+        </p>
+        <p>
+            <strong>First solution: maximize expected value.</strong> The expected value of betting
+            \(B\) with a current bankroll \(W\) is
+            \[
+            \tfrac12(W+2B)+\tfrac12(W-B)=W+\tfrac12B.
+            \]
+            Since the answer increases with \(B\), the maximum at every flip is to bet the entire
+            bankroll: \(B=W\). After 100 flips, the expected bankroll is
+            \[
+            100\left(\tfrac32\right)^{100},
+            \]
+            because this strategy is repeated 100 times. This has a misleadingly enormous expected
+            value, however: one loss ends the game with \$0, and the probability of surviving all
+            100 flips is only \((1/2)^{100}\).
+        </p>
+        <p>
+            <strong>Log-growth solution.</strong> Let \(f\) be the fraction of the current bankroll
+            that you bet. A win gives \((1+2f)W\), and a loss gives \((1-f)W\). To maximize long-run
+            growth, maximize expected logarithmic growth rather than terminal dollars:
+            \[
+            G(f)=\tfrac12\ln(1+2f)+\tfrac12\ln(1-f).
+            \]
+            Differentiating,
+            \[
+            G'(f)=\frac1{1+2f}-\frac1{2(1-f)}=0,
+            \]
+            which gives \(f=\tfrac14\). Thus, bet 25% of the bankroll after every flip.
+        </p>
+        <p>
+            Computing log growth is more useful for a repeated decision because it penalizes ruin
+            and is equivalent to maximizing the typical multiplicative growth rate. Expected dollar
+            value is distorted by extremely rare winning sequences: all-in is the best EV strategy,
+            but it also gives a very high probability of ending at \$0. Kelly betting balances return
+            against the risk of wiping out the bankroll.
+        </p>
+        <p>
+            Starting from \$100, the first optimal bet is \(\boxed{\$25}\). The optimal bet is not
+            constant in dollars because it grows or shrinks to remain 25% of the current bankroll.
+        </p>
+        <p>
+            <strong>Kelly criterion:</strong> The Kelly criterion chooses the fraction of the bankroll
+            that maximizes expected log growth. In general, if a bet returns \(b\) times the bet on a win
+            and loses the full bet on a loss, with win probability \(p\) and loss probability \(q=1-p\),
+            the Kelly fraction is
+            \[
+            f^*=\frac{bp-q}{b}.
+            \]
+            Here \(b=2\), \(p=1/2\), and \(q=1/2\), so
+            \(f^*=(2\cdot\tfrac12-\tfrac12)/2=\tfrac14\). It represents the proportion of the current
+            bankroll to wager, not a fixed dollar amount.
+        </p>
+        <p>
+            <strong>Why the formula comes from the Kelly criterion:</strong> Suppose a win occurs with
+            probability \(p\) and a loss with probability \(q=1-p\). If the fraction \(f\) of the bankroll
+            is wagered and the win returns \(b f\) in profit, then a win multiplies the bankroll by
+            \(1+bf\), while a loss multiplies it by \(1-f\).
+        </p>
+        <p>
+            After \(N\) flips, suppose \(k\) are wins and \(N-k\) are losses. With the same fraction
+            \(f\) at each flip,
+            \[
+            W_N=W_0(1+bf)^k(1-f)^{N-k}.
+            \]
+            Taking logarithms and dividing by \(N\),
+            \[
+            \frac1N\ln\left(\frac{W_N}{W_0}\right)
+            =\frac{k}{N}\ln(1+bf)+\frac{N-k}{N}\ln(1-f).
+            \]
+            By the law of large numbers, \(k/N\) approaches \(p\) as \(N\) becomes large. Therefore,
+            the long-run average logarithmic growth rate is
+            \[
+            G(f)=p\ln(1+bf)+q\ln(1-f).
+            \]
+        </p>
+        <p>
+            Differentiating,
+            \[
+            G'(f)=\frac{pb}{1+bf}-\frac{q}{1-f}.
+            \]
+            Setting this equal to zero gives
+            \[
+            pb(1-f)=q(1+bf),
+            \]
+            so
+            \[
+            pb-q=f(bp+bq)=f b(p+q)=fb.
+            \]
+            Because \(p+q=1\), the critical fraction is
+            \[
+            f^*=\frac{pb-q}{b}.
+            \]
+            It is the maximum in the permitted range \(0\leq f&lt;1\), because
+            \[
+            G''(f)=-\frac{pb^2}{(1+bf)^2}-\frac{q}{(1-f)^2}<0.
+            \]
+            If \(pb-q\leq0\), the result is negative or zero; the Kelly fraction is then set to zero,
+            since wagering would not improve long-run growth.
+        </p>
+        <p>
+            The criterion is especially relevant because this game is repeated. Kelly betting maximizes
+            the typical long-run bankroll growth rate, while avoiding strategies that risk ruin:
+            overbetting makes a bankroll volatile and can permanently destroy most or all of its
+            compounding ability. It is not chosen to maximize the expected value of one individual
+            flip or one terminal outcome; it is chosen for repeated play, where preserving and
+            reinvesting the bankroll matters more than a rare high-dollar payoff.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-11">
+        <h2>11. Tossing until a six or consecutive sixes</h2>
+        <p>
+            <strong>Question:</strong> On average, how many times do you need to toss a fair die until
+            you roll: <br> <strong>a)</strong> a six <br><strong>b)</strong> two consecutive sixes?
+        </p>
+        <p>
+            <strong>a) Geometric-distribution solution.</strong> Let \(T\) be the number of tosses needed
+            to obtain the first six. Each toss succeeds with probability \(p=1/6\), independently.
+            Thus \(T\) follows a geometric distribution, and
+            \[
+            \mathbb{E}[T]=\frac1p=\frac1{1/6}=6.
+            \]
+            Equivalently,
+            \[
+            \Pr(T=n)=\left(\frac56\right)^{n-1}\frac16,
+            \qquad
+            \mathbb{E}[T]=\sum_{n=1}^{\infty}n\Pr(T=n)=6.
+            \]
+            <strong>Answer:</strong> \(\boxed{6}\) tosses on average.
+        </p>
+        <p>
+            <strong>b) Markov-chain solution.</strong> Define two states:
+        </p>
+        <ul>
+            <li>\(E_0\): the current toss run does not end in a six.</li>
+            <li>\(E_1\): the previous toss was a six, but this six has not yet been followed by another six.</li>
+        </ul>
+        <p>
+            Let \(e_0\) and \(e_1\) be the expected additional tosses needed to reach two consecutive sixes.
+            Each additional toss must be counted, so
+            \[
+            \begin{aligned}
+            e_0 &= 1+\frac56e_0+\frac16e_1,\\
+            e_1 &= 1+\frac56e_0+\frac16(0).
+            \end{aligned}
+            \]
+            Substituting \(e_1=1+\frac56e_0\) into the first equation,
+            \[
+            e_0
+            =1+\frac56e_0+\frac16\left(1+\frac56e_0\right)
+            =\frac76+\frac{35}{36}e_0,
+            \]
+            and therefore
+            \[
+            \frac1{36}e_0=\frac76,
+            \qquad
+            e_0=42.
+            \]
+            <strong>Answer:</strong> \(\boxed{42}\) tosses on average.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-12">
+        <h2>12. Urn betting game</h2>
+        <p>
+            <strong>Question:</strong> An urn contains an unknown number of black balls and white balls.
+            John draws a ball 10 times, replacing it after each draw. Six draws are black and four are
+            white. He then offers a betting game for a \$3 buy-in: win \$5 if the next draw is black,
+            and receive nothing if it is white. Would you play?
+        </p>
+        <p>
+            <strong>Simple sample-proportion solution.</strong> Estimate the probability of black by the
+            observed proportion:
+            \[
+            \hat p=\frac{6}{10}=0.6.
+            \]
+            The net profit is \$2 on black and \(-\$3\) on white, so
+            \[
+            \mathbb{E}[\text{profit}]
+            =0.6(2)+0.4(-3)
+            =1.2-1.2
+            =\$0.
+            \]
+            Under this estimate, the game is exactly break-even.
+        </p>
+        <p>
+            <strong>Bayesian solution.</strong> The observed probability is not known exactly. A useful
+            way to account for that uncertainty is to use a uniform prior for the probability \(p\) of
+            drawing black. After observing six black and four white draws, the posterior is
+            \[
+            p\sim\operatorname{Beta}(7,5).
+            \]
+            The probability that the next draw is black is the posterior predictive probability
+            \[
+            P(\text{next is black})=\frac{6+1}{10+2}=\frac7{12}.
+            \]
+            The expected net profit is therefore
+            \[
+            \frac7{12}(2)+\frac5{12}(-3)
+            =\frac{14-15}{12}
+            =-\frac1{12}\approx-\$0.0833.
+            \]
+            So, under the uniform-prior Bayesian assumption, the game has a small negative expected
+            value and should not be played.
+        </p>
+        <p>
+            <strong>Conclusion:</strong> The data alone do not determine the exact answer: 6 black out
+            of 10 estimates a 60% chance and gives break-even EV, while a Bayesian analysis with a
+            uniform prior pulls that estimate toward 1/2 and gives slightly negative EV. A rational
+            conservative choice is not to play without better information about the urn. If the
+            problem intends simple plug-in estimation, the result is approximately \(\boxed{\$0}\)
+            expected profit and the game is fair.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-13">
+        <h2>13. Probability of winning at craps</h2>
+        <p>
+            <strong>Question:</strong> What is the probability of winning a pass-line bet in craps?
+            The shooter rolls two fair dice on the come-out roll. The pass-line bet wins immediately
+            on 7 or 11 and loses immediately on 2, 3, or 12. If the come-out roll is 4, 5, 6, 8, 9,
+            or 10, that number becomes the point. The shooter keeps rolling: the bet wins by rolling
+            the point again before rolling a 7.
+        </p>
+        <p>
+            <strong>Solution:</strong> The come-out roll is a win immediately for 7 or 11:
+            \[
+            P(\text{win immediately})
+            =P(7)+P(11)
+            =\frac6{36}+\frac2{36}
+            =\frac8{36}
+            =\frac29.
+            \]
+        </p>
+        <p>
+            For a point \(r\), the probability of rolling \(r\) before 7 is
+            \[
+            P_r=\frac{P(r)}{P(r)+P(7)},
+            \]
+            because rolls other than \(r\) or 7 do not affect the eventual result. The point
+            probabilities are:
+        </p>
+        <table class="craps-table">
+            <thead>
+                <tr>
+                    <th>Point \(r\)</th>
+                    <th>\(P(r)\)</th>
+                    <th>\(P(r)+P(7)\)</th>
+                    <th>\(P_r=P(r)/[P(r)+P(7)]\)</th>
+                    <th>\(P(\text{Win}\mid\text{Point}=r)\)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>4</td><td>\(3/36\)</td><td>\(9/36\)</td><td>\(3/9=1/3\)</td><td>\(1/3\)</td></tr>
+                <tr><td>5</td><td>\(4/36\)</td><td>\(10/36\)</td><td>\(4/10=2/5\)</td><td>\(2/5\)</td></tr>
+                <tr><td>6</td><td>\(5/36\)</td><td>\(11/36\)</td><td>\(5/11\)</td><td>\(5/11\)</td></tr>
+                <tr><td>8</td><td>\(5/36\)</td><td>\(11/36\)</td><td>\(5/11\)</td><td>\(5/11\)</td></tr>
+                <tr><td>9</td><td>\(4/36\)</td><td>\(10/36\)</td><td>\(4/10=2/5\)</td><td>\(2/5\)</td></tr>
+                <tr><td>10</td><td>\(3/36\)</td><td>\(9/36\)</td><td>\(3/9=1/3\)</td><td>\(1/3\)</td></tr>
+            </tbody>
+        </table>
+        <p>
+            By the law of total probability, condition on the come-out result:
+            \[
+            \begin{aligned}
+            P(\text{win by making point})
+            &=\sum_{r\in\{4,5,6,8,9,10\}}
+              P(\text{point is }r)\,P(\text{make }r\mid\text{point is }r)\\
+            &=\frac3{36}\frac13+\frac4{36}\frac25+\frac5{36}\frac5{11}
+              +\frac5{36}\frac5{11}+\frac4{36}\frac25+\frac3{36}\frac13\\
+            &=\frac{134}{495}.
+            \end{aligned}
+            \]
+        </p>
+        <p>
+            Adding the immediate and point-roll wins,
+            \[
+            P(\text{pass-line win})
+            =\frac29+\frac{134}{495}
+            =\frac{244}{495}
+            \approx0.492929.
+            \]
+            <strong>Final answer:</strong> \(\boxed{\frac{244}{495}\approx49.293\%}\).
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-14">
+        <h2>14. Paul’s roulette bet</h2>
+        <p>
+            <strong>Question:</strong> Paul bets \$1 on the number 13 at roulette. In a win, a
+            straight-up number bet pays 35 times the wager plus the \$1 stake is returned. In a loss,
+            Paul loses the \$1 stake. Raghav bets Paul \$20 at even money that Paul will have lost
+            money after 36 rounds. Should Paul take Raghav’s bet?
+        </p>
+        <p>
+            This solution assumes an American roulette wheel with 38 pockets: 1–36, 0, and 00.
+            On each round, the probability of winning is \(1/38\), and the probability of losing is
+            \(37/38\).
+        </p>
+        <p>
+            Paul starts with \$36 in betting stakes. After 36 rounds, the probability that he wins
+            no round is
+            \[
+            P(X=0)=\left(\frac{37}{38}\right)^{36}
+            \approx0.382871.
+            \]
+            Thus, his bankroll is lower than at the start only when he has no winning rounds.
+        </p>
+        <p>
+            Therefore, the probability that Paul has not lost money is
+            \[
+            P(X\geq1)=1-P(X=0)
+            =1-\left(\frac{37}{38}\right)^{36}
+            \approx0.617129.
+            \]
+            This includes exactly one win, which leaves Paul at break-even:
+            one win adds \$35, but the other 35 losses remove \$35.
+        </p>
+        <p>
+            In Raghav’s even-money bet, Paul wins \$20 if \(X\geq1\) and loses \$20 if \(X=0\).
+            The side bet’s expected value is
+            \[
+            \begin{aligned}
+            E_{\text{side}}
+            &=20P(X\geq1)-20P(X=0)\\
+            &=20\left(1-2\left(\frac{37}{38}\right)^{36}\right)\\
+            &\approx\$4.69.
+            \end{aligned}
+            \]
+            Each roulette bet has expected value
+            \[
+            35\left(\frac1{38}\right)-1\left(\frac{37}{38}\right)
+            =-\frac1{19}.
+            \]
+            Across 36 independent rounds, the roulette expected value is
+            \[
+            E_{\text{roulette}}=36\left(-\frac1{19}\right)
+            =-\frac{36}{19}
+            \approx-\$1.89.
+            \]
+            Therefore, Paul’s total expected value from the roulette and the side bet is
+            \[
+            E_{\text{Paul}}
+            =E_{\text{roulette}}+E_{\text{side}}
+            \approx-1.89+4.69
+            \approx\boxed{\$2.79}.
+            \]
+            <strong>Answer:</strong> \(\boxed{\text{Yes, Paul should take Raghav's bet}}\).
+            The roulette itself still has negative expected value, but Raghav’s separate side bet
+            more than offsets that loss. Overall, the combined wager has positive expected value
+            because Paul’s probability of winning at least one round is 61.71%.
+        </p>
+        <p>
+            For European roulette with 37 pockets, the corresponding probability is
+            \(1-(36/37)^{36}\approx62.71\%\), and the side-bet expected value is approximately
+            \$5.08. The 36-round roulette expected loss is \(36/37\approx\$0.97\), so the combined
+            expected value is approximately \(\boxed{\$4.11}\).
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-15">
+        <h2>15. Penny on a ruled table</h2>
+        <p>
+            <strong>Question:</strong> In a carnival game, a player tosses a penny from about 5 feet
+            away onto the surface of a table ruled in 1-inch squares. If the penny, which has diameter
+            \(\tfrac34\) inch, falls entirely inside one square, the player receives 5 cents but does
+            not get the penny back. Otherwise, the player loses the penny. Assuming the penny lands on
+            the table, what is the probability of winning?
+        </p>
+        <p>
+            <strong>Solution:</strong> Focus on one 1-inch square. Let the penny’s center be the random
+            point of interest. Because the penny is circular, it remains entirely inside the square
+            exactly when its center is at least one radius from every edge.
+        </p>
+        <p>
+            The radius is
+            \[
+            r=\frac{3/4}{2}=\frac38\text{ inch}.
+            \]
+            Thus, the winning region for the center is a smaller square whose side length is
+            \[
+            1-2r=1-\frac34=\frac14\text{ inch}.
+            \]
+        </p>
+        <p>
+            Assuming the penny’s center is uniformly distributed over the table, the probability that
+            it is inside the winning region is the ratio of the two areas:
+            \[
+            P(\text{win})
+            =\frac{\left(\frac14\right)^2}{1^2}
+            =\frac1{16}
+            =0.0625.
+            \]
+            <strong>Final answer:</strong> \(\boxed{\frac1{16}=6.25\%}\).
+        </p>
+        <p>
+            This assumes the center is equally likely anywhere in a square and that the table edges
+            do not alter the result. We also assume that the edges of the 1-inch squares have no width;
+            in other words, the square boundaries are treated as lines. The 5-foot toss does not enter
+            the geometric probability itself unless it changes the center distribution.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-16">
+        <h2>16. Three-person jury versus one-person jury</h2>
+        <p>
+            <strong>Question:</strong> A three-person jury has two members who independently make the
+            correct decision with probability \(p\). The third member flips a fair coin to make the
+            decision. The jury’s verdict is determined by a majority of the three members. A one-person
+            jury makes the correct decision with probability \(p\). Which jury has a higher probability
+            of arriving at the correct decision?
+        </p>
+        <p>
+            <strong>Solution:</strong> Let \(A\) and \(B\) be the two competent jurors. Let \(C\) be
+            the coin-flipping juror. The jury is correct if at least two members vote correctly.
+        </p>
+        <p>
+            Condition on the coin-flipping member:
+        </p>
+        <ul>
+            <li>If \(C\) votes correctly, probability \(1/2\), then only one of \(A\) and \(B\) needs
+                to vote correctly.</li>
+            <li>If \(C\) votes incorrectly, probability \(1/2\), then both \(A\) and \(B\) must vote
+                correctly.</li>
+        </ul>
+        <p>
+            The probability that at least one of \(A\) and \(B\) is correct is
+            \(1-(1-p)^2=2p-p^2\). The probability that both are correct is \(p^2\). Therefore,
+            \[
+            \begin{aligned}
+            P(\text{three-person jury correct})
+            &=\frac12(2p-p^2)+\frac12(p^2)\\
+            &=p.
+            \end{aligned}
+            \]
+        </p>
+        <p>
+            The one-person jury is correct with probability \(p\). Hence,
+            \[
+            P(\text{three-person jury correct})=P(\text{one-person jury correct})=p.
+            \]
+            <strong>Final answer:</strong> \(\boxed{\text{Both juries are equally likely to be correct}}\).
+            The random third juror neither improves nor reduces the probability in this configuration;
+            it exactly offsets the two jurors’ majority advantage.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-17">
+        <h2>17. Building a fair game from a biased coin</h2>
+        <p>
+            <strong>Question:</strong> You have a coin that shows heads with unknown probability
+            \(p\) and tails with probability \(1-p\). The bias is constant, and consecutive flips
+            are independent. How can you use the coin to build a fair game that is equivalent to
+            flipping a fair coin?
+        </p>
+        <p>
+            <strong>Solution:</strong> Toss the coin twice. For independent tosses, consider the four
+            outcomes:
+        </p>
+        <table class="craps-table">
+            <thead>
+                <tr>
+                    <th>Pair</th>
+                    <th>Probability</th>
+                    <th>Fair-game result</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>HT</td><td>\(p(1-p)\)</td><td>Win or heads</td></tr>
+                <tr><td>TH</td><td>\((1-p)p=p(1-p)\)</td><td>Lose or tails</td></tr>
+                <tr><td>HH</td><td>\(p^2\)</td><td>Discard and repeat</td></tr>
+                <tr><td>TT</td><td>\((1-p)^2\)</td><td>Discard and repeat</td></tr>
+            </tbody>
+        </table>
+        <p>
+            If the pair is equal, discard it and toss the coin twice again. If it is HT or TH, return
+            HT as heads and TH as tails. The two unequal outcomes have equal probability:
+            \[
+            P(\text{HT})=p(1-p)=P(\text{TH}),
+            \]
+            so, conditional on getting a usable unequal pair,
+            \[
+            P(\text{heads})=
+            P(\text{HT}\mid \text{HT or TH})
+            =\frac{p(1-p)}{2p(1-p)}
+            =\frac12.
+            \]
+        </p>
+        <p>
+            The procedure works for any \(0&lt;p&lt;1\), although the number of pairs needed is random.
+            The probability that each pair is discarded is
+            \[
+            p^2+(1-p)^2=1-2p(1-p).
+            \]
+            Therefore, the expected number of pairs until a usable result is
+            \[
+            \frac1{P(\text{HT or TH})}
+            =\frac1{2p(1-p)}.
+            \]
+            This method is known as the von Neumann extractor.
+            <strong>Final answer:</strong> \(\boxed{\text{Pair flips; discard HH and TT; return HT as heads and TH as tails}}\).
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-18">
+        <h2>18. Expected winning at Chuck-a-Luck</h2>
+        <p>
+            <strong>Question:</strong> In Chuck-a-Luck, a player bets \$1 on a number from 1 to 6.
+            Three fair dice are rolled. The player wins one-for-one for each die that shows the chosen
+            number. If no die shows that number, the player loses the \$1 bet.
+        </p>
+        <p>
+            Let \(X\) be the number of dice showing the chosen number. For each die, the probability
+            of matching is \(1/6\), so \(X\) is binomial with \(n=3\) and \(p=1/6\):
+            \[
+            \begin{aligned}
+            P(X=0)&=\binom30\left(\frac16\right)^0\left(\frac56\right)^3=\frac{125}{216},\\
+            P(X=1)&=\binom31\left(\frac16\right)\left(\frac56\right)^2=\frac{75}{216},\\
+            P(X=2)&=\binom32\left(\frac16\right)^2\left(\frac56\right)=\frac{15}{216},\\
+            P(X=3)&=\binom33\left(\frac16\right)^3=\frac1{216}.
+            \end{aligned}
+            \]
+        </p>
+        <p>
+            Under this payout rule, a player has net profit \(X\) dollars for \(X\geq1\): they lose
+            \$1 with no matches, win \$1 with one match, \$2 with two matches, or \$3 with three matches.
+            Equivalently, the net-profit values are \(-1,1,2,3\). The
+            expected net winning is
+            \[
+            \begin{aligned}
+            E[\text{winnings}]
+            &=(-1)\frac{125}{216}
+              +(1)\frac{75}{216}
+              +(2)\frac{15}{216}
+              +(3)\frac1{216}\\
+            &=\frac{-125+75+30+3}{216}\\
+            &=-\frac{17}{216}
+            \approx-\$0.0787.
+            \end{aligned}
+            \]
+            <strong>Final answer:</strong> \(\boxed{-\$0.0787}\) expected net winnings per \$1 bet,
+            or an average loss of about \(\boxed{7.87\%}\) of the stake.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-19">
+        <h2>19. Minimum number of red and blue socks</h2>
+        <p>
+            <strong>Question:</strong> A box contains red and blue socks. When two socks are drawn
+            at random without replacement, the probability that both are red is \(1/2\).
+            <br><strong>a)</strong> How small can the total number of socks be?
+            <br><strong>b)</strong> How small can the total be if the number of blue socks is even?
+        </p>
+        <p>
+            Let \(r\) be the number of red socks and \(b\) the number of blue socks, with
+            \(n=r+b\). The probability that the first sock is red is
+            \[
+            P(R_1)=\frac r{r+b}=\frac rn.
+            \]
+            After one red sock has been removed, the probability that the second sock is red is
+            \[
+            P(R_2\mid R_1)=\frac{r-1}{r-1+b}=\frac{r-1}{n-1}.
+            \]
+            Hence the probability that both socks are red is
+            \[
+            P(R_1R_2)
+            =\frac rn\cdot\frac{r-1}{n-1}
+            =\frac12.
+            \]
+            This is one equation in the two unknowns \(r\) and \(b=n-r\), so it does not determine
+            the pair uniquely.
+        </p>
+        <p>
+            However, if \(b>0\), then
+            \[
+            \frac rn>\frac{r-1}{n-1}.
+            \]
+            Since these probabilities multiply to \(1/2\), this gives
+            \[
+            \frac rn>\frac1{\sqrt2}
+            \qquad\text{and}\qquad
+            \frac{r-1}{n-1}<\frac1{\sqrt2}.
+            \]
+            Equivalently,
+            \[
+            r>\frac{n}{\sqrt2},
+            \qquad
+            r-1<\frac{n-1}{\sqrt2}.
+            \]
+            These inequalities must hold for every valid integer solution.
+        </p>
+        <p>
+            The equation itself can be written as
+            \[
+            2r(r-1)=n(n-1).
+            \]
+            If we try \(b=1\), then \(n=r+1\). Substitution gives
+            \[
+            2r(r-1)=(r+1)r,
+            \]
+            so \(r=3\) is the smallest positive solution.
+        </p>
+        <p>
+            <strong>a) Minimum unrestricted solution.</strong> If we try \(b=1\), then \(n=r+1\).
+            Substitution gives \(r=3\) and \(n=4\), for which
+            \[
+            2(3)(2)=4(3).
+            \]
+            This gives \(b=n-r=1\) blue sock, and
+            \[
+            P(\text{two red})
+            =\frac{\binom32}{\binom42}
+            =\frac36
+            =\frac12.
+            \]
+            <strong>Answer:</strong> \(\boxed{4}\) socks: 3 red and 1 blue.
+        </p>
+        <p>
+            <strong>b) Blue socks restricted to an even number.</strong> The smallest solution with
+            \(b\) even is \(r=15\), \(b=6\), and \(n=21\). Indeed,
+            \[
+            P(\text{two red})
+            =\frac{\binom{15}{2}}{\binom{21}{2}}
+            =\frac{105}{210}
+            =\frac12.
+            \]
+            <strong>Answer:</strong> \(\boxed{21}\) socks: 15 red and 6 blue.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-20">
+        <h2>20. Three-set tennis match against friend and champion</h2>
+        <p>
+            <strong>Question:</strong> Nick plays a three-set match. To win, he must win two of the
+            three sets consecutively. The sets are played sequentially, and his friend and the club champion
+            alternate opponents. Which sequence gives Nick the higher chance of winning:
+            Friend–Champion–Friend or Champion–Friend–Champion?
+        </p>
+        <p>
+            Let \(p\) be Nick’s probability of beating the friend and \(q\) be his probability of
+            beating the champion, with independence between sets. Assume \(p&gt;q\).
+        </p>
+        <p>
+            <strong>Friend–Champion–Friend:</strong> Nick wins on \(WWL\), \(LWW\), or \(WWW\):
+            \[
+            \begin{aligned}
+            P_{\text{FCF}}
+            &=P(WWL)+P(LWW)+P(WWW)\\
+            &=pq(1-p)+(1-p)qp+p^2q\\
+            &=2pq(1-p)+p^2q.
+            \end{aligned}
+            \]
+        </p>
+        <p>
+            <strong>Champion–Friend–Champion:</strong> Nick wins on \(WWL\), \(LWW\), or \(WWW\):
+            \[
+            \begin{aligned}
+            P_{\text{CFC}}
+            &=P(WWL)+P(LWW)+P(WWW)\\
+            &=qp(1-q)+(1-q)pq+q p q\\
+            &=2pq(1-q)+pq^2.
+            \end{aligned}
+            \]
+        </p>
+        <p>
+            Comparing the two,
+            \[
+            P_{\text{FCF}}-P_{\text{CFC}}
+            =p q(p-q)-2p q(p-q)
+            =pq(q-p).
+            \]
+            Since \(p&gt;q\), this difference is negative. Therefore,
+            \[
+            \boxed{\text{Nick should choose Champion–Friend–Champion}}.
+            \]
+            With the consecutive-win rule, placing the friend in the middle gives Nick a stronger
+            chance to begin and end a two-win streak around the weaker opponent. The champion is
+            faced in both outer sets, while the friend is faced only once.
+        </p>
+    </article>
+
+    <script>
+        (function styleQuestions() {
+            document.querySelectorAll(".card p").forEach(function (paragraph) {
+                const label = paragraph.querySelector("strong");
+                if (label && label.textContent.trim().startsWith("Question:")) {
+                    paragraph.classList.add("question");
+                }
+            });
+        })();
+
+        (function wrapSolutions() {
+            document.querySelectorAll("article.card").forEach(function (card) {
+                let question = null;
+                const directChildren = Array.from(card.children);
+
+                for (const child of directChildren) {
+                    if (child.tagName !== "P") continue;
+                    const label = child.querySelector("strong");
+                    if (label && label.textContent.trim().startsWith("Question:")) {
+                        question = child;
+                        break;
+                    }
+                }
+
+                if (!question) return;
+
+                const solution = document.createElement("details");
+                solution.className = "solution";
+                const summary = document.createElement("summary");
+                summary.textContent = "Solution";
+                const content = document.createElement("div");
+                content.className = "solution-content";
+                solution.appendChild(summary);
+                solution.appendChild(content);
+
+                let node = question.nextSibling;
+                while (node) {
+                    const next = node.nextSibling;
+                    content.appendChild(node);
+                    node = next;
+                }
+                card.appendChild(solution);
+            });
+        })();
+
+        (function buildKnightDiagram() {
+            const grid = document.getElementById("knightSymmetryGrid");
+            if (!grid) return;
+
+            const knight = "\u2658";
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const cell = document.createElement("span");
+                    cell.className = (row + col) % 2 === 0 ? "light" : "dark";
+                    if (row === 2 && col === 2) {
+                        cell.className = "alice";
+                        cell.textContent = knight;
+                        cell.title = "Alice: C3";
+                    } else if (row === 5 && col === 5) {
+                        cell.className = "bob";
+                        cell.textContent = knight;
+                        cell.title = "Bob: F6";
+                    }
+                    grid.appendChild(cell);
+                }
+            }
+        })();
+
+        (function () {
+            const cursor = document.getElementById("xCursor");
+            const xValue = document.getElementById("xValue");
+            const svg = document.getElementById("costPlot");
+            const stats = document.getElementById("costStats");
+
+            if (!cursor || !svg || !stats) return;
+
+            const width = 820;
+            const height = 390;
+            const margin = { left: 72, right: 24, top: 18, bottom: 52 };
+            const plotWidth = width - margin.left - margin.right;
+            const plotHeight = height - margin.top - margin.bottom;
+            const Y_MAX = 924;
+            const NS = "http://www.w3.org/2000/svg";
+
+            function element(name, attributes, text) {
+                const node = document.createElementNS(NS, name);
+                Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+                if (text !== undefined) node.textContent = text;
+                return node;
+            }
+
+            function cost(y, x) {
+                return y <= x ? (x - y) ** 2 : 2 * (y - x);
+            }
+
+            function draw() {
+                const x = Number(cursor.value);
+                xValue.value = x;
+                xValue.textContent = x;
+                svg.replaceChildren();
+
+                const maxCost = Math.max(x * x, 2 * (Y_MAX - x));
+                const sx = y => margin.left + (y / Y_MAX) * plotWidth;
+                const sy = c => margin.top + plotHeight - (c / maxCost) * plotHeight;
+
+                svg.appendChild(element("rect", {
+                    x: margin.left,
+                    y: margin.top,
+                    width: plotWidth,
+                    height: plotHeight,
+                    fill: "#ffffff",
+                    stroke: "#bfc7cf"
+                }));
+
+                for (let i = 0; i <= 4; i++) {
+                    const y = (Y_MAX / 4) * i;
+                    const py = sy(maxCost * i / 4);
+                    svg.appendChild(element("line", {
+                        x1: margin.left,
+                        y1: py,
+                        x2: margin.left + plotWidth,
+                        y2: py,
+                        stroke: "#dde3e8",
+                        "stroke-width": "1"
+                    }));
+                    svg.appendChild(element("text", {
+                        x: margin.left - 10,
+                        y: py + 4,
+                        "text-anchor": "end",
+                        fill: "#555",
+                        "font-size": "12"
+                    }, (maxCost * i / 4).toFixed(0)));
+                }
+
+                for (let i = 0; i <= 4; i++) {
+                    const y = (Y_MAX / 4) * i;
+                    const px = sx(y);
+                    svg.appendChild(element("line", {
+                        x1: px,
+                        y1: margin.top,
+                        x2: px,
+                        y2: margin.top + plotHeight,
+                        stroke: "#edf0f2",
+                        "stroke-width": "1"
+                    }));
+                    svg.appendChild(element("text", {
+                        x: px,
+                        y: height - 24,
+                        "text-anchor": "middle",
+                        fill: "#555",
+                        "font-size": "12"
+                    }, y.toString()));
+                }
+
+                const leftPoints = [];
+                const rightPoints = [];
+                for (let y = 0; y <= Y_MAX; y += 3) {
+                    const point = `${sx(y).toFixed(2)},${sy(cost(y, x)).toFixed(2)}`;
+                    if (y <= x) leftPoints.push(point);
+                    else rightPoints.push(point);
+                }
+
+                if (leftPoints.length) {
+                    const baseline = margin.top + plotHeight;
+                    const leftPath = [
+                        `M ${sx(0).toFixed(2)} ${baseline}`,
+                        `L ${leftPoints.join(" L ")}`,
+                        `L ${sx(x).toFixed(2)} ${baseline}`,
+                        "Z"
+                    ].join(" ");
+                    svg.appendChild(element("path", {
+                        d: leftPath,
+                        fill: "#2d9b53",
+                        opacity: "0.28"
+                    }));
+                }
+                if (rightPoints.length) {
+                    const baseline = margin.top + plotHeight;
+                    const rightPath = [
+                        `M ${sx(x).toFixed(2)} ${baseline}`,
+                        `L ${sx(x).toFixed(2)} ${sy(0).toFixed(2)}`,
+                        `L ${rightPoints.join(" L ")}`,
+                        `L ${sx(Y_MAX).toFixed(2)} ${baseline}`,
+                        "Z"
+                    ].join(" ");
+                    svg.appendChild(element("path", {
+                        d: rightPath,
+                        fill: "#d64545",
+                        opacity: "0.28"
+                    }));
+                }
+
+                if (leftPoints.length) {
+                    svg.appendChild(element("polyline", {
+                        points: leftPoints.join(" "),
+                        fill: "none",
+                        stroke: "#23823f",
+                        "stroke-width": "3"
+                    }));
+                }
+                if (rightPoints.length) {
+                    svg.appendChild(element("polyline", {
+                        points: rightPoints.join(" "),
+                        fill: "none",
+                        stroke: "#b92d2d",
+                        "stroke-width": "3"
+                    }));
+                }
+
+                const px = sx(x);
+                svg.appendChild(element("line", {
+                    x1: px,
+                    y1: margin.top,
+                    x2: px,
+                    y2: margin.top + plotHeight,
+                    stroke: "#191970",
+                    "stroke-width": "2",
+                    "stroke-dasharray": "6 5"
+                }));
+                svg.appendChild(element("circle", {
+                    cx: px,
+                    cy: sy(0),
+                    r: "6",
+                    fill: "#191970",
+                    stroke: "#ffffff",
+                    "stroke-width": "2"
+                }));
+
+                svg.appendChild(element("text", {
+                    x: margin.left + plotWidth / 2,
+                    y: height - 4,
+                    "text-anchor": "middle",
+                    fill: "#333",
+                    "font-size": "13",
+                    "font-weight": "bold"
+                }, "Possible value Y"));
+
+                svg.appendChild(element("text", {
+                    x: 18,
+                    y: margin.top + plotHeight / 2,
+                    "text-anchor": "middle",
+                    fill: "#333",
+                    "font-size": "13",
+                    "font-weight": "bold",
+                    transform: `rotate(-90 18 ${margin.top + plotHeight / 2})`
+                }, "Payment"));
+
+                svg.appendChild(element("text", {
+                    x: margin.left + 12,
+                    y: margin.top + 16,
+                    fill: "#23823f",
+                    "font-size": "13",
+                    "font-weight": "bold"
+                }, "Y < X: (X − Y)²"));
+                svg.appendChild(element("text", {
+                    x: margin.left + plotWidth - 12,
+                    y: margin.top + 16,
+                    "text-anchor": "end",
+                    fill: "#b92d2d",
+                    "font-size": "13",
+                    "font-weight": "bold"
+                }, "Y > X: 2(Y − X)"));
+
+                const leftIntegral = (x ** 3) / 3;
+                const rightIntegral = (Y_MAX - x) ** 2;
+                const expectedCost = (leftIntegral + rightIntegral) / Y_MAX;
+                stats.textContent =
+                    `At X = ${x}: left area = ${leftIntegral.toFixed(1)}, ` +
+                    `right area = ${rightIntegral.toFixed(1)}, ` +
+                    `expected cost = ${expectedCost.toFixed(2)}.`;
+            }
+
+            cursor.addEventListener("input", draw);
+            draw();
+        })();
+    </script>
+<script src="/site-navbar.js"></script></body>
+</html>
