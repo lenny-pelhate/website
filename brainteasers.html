@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Additional Brainteasers</title>
+    
     <script>
         window.MathJax = {
             tex: {
@@ -60,6 +61,35 @@
         details.solution > .solution-content {
             border-top: 1px solid #d7e0e8;
             padding: 14px 16px 4px;
+        }
+        details.solution-properties {
+            border: 1px solid #d7e0e8;
+            border-radius: 6px;
+            background: #fbfcfe;
+            margin: 14px 0;
+        }
+        details.solution-properties > summary {
+            cursor: pointer;
+            color: #191970;
+            font-weight: bold;
+            padding: 10px 14px;
+            user-select: none;
+        }
+        details.solution-properties > summary:hover {
+            background: #eef3f7;
+        }
+        details.solution-properties > .solution-properties-content {
+            border-top: 1px solid #d7e0e8;
+            padding: 14px 16px 4px;
+        }
+        svg.conditioning-triangle {
+            width: min(360px, 100%);
+            height: auto;
+            display: block;
+            margin: 14px auto;
+            background: #ffffff;
+            border: 1px solid #d7e0e8;
+            border-radius: 6px;
         }
         h1 {
             text-align: center;
@@ -238,6 +268,9 @@
             <li><a href="#brainteaser-18">Expected winning at Chuck-a-Luck</a></li>
             <li><a href="#brainteaser-19">Red and blue socks</a></li>
             <li><a href="#brainteaser-20">Three-set tennis match</a></li>
+            <li><a href="#brainteaser-21">Range of common correlation</a></li>
+            <li><a href="#brainteaser-22">Uniform regression after conditioning</a></li>
+            <li><a href="#brainteaser-23">Two dice at least one six</a></li>
         </ol>
     </nav>
 
@@ -1380,6 +1413,399 @@
             With the consecutive-win rule, placing the friend in the middle gives Nick a stronger
             chance to begin and end a two-win streak around the weaker opponent. The champion is
             faced in both outer sets, while the friend is faced only once.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-21">
+        <h2>21. Range of correlation for \(N\) random variables</h2>
+        <p>
+            <strong>Question:</strong> There are \(N\) random variables with the same pairwise
+            correlation \(\rho\). What range can \(\rho\) take?
+        </p>
+        <p>
+            <strong>Solution:</strong> If each random variable has nonzero variance, let
+            \(R=(R_1,\ldots,R_N)\) be their standardized variables:
+        </p>
+        <details class="solution-properties">
+            <summary>Properties of a correlation matrix</summary>
+            <div class="solution-properties-content">
+                <table class="craps-table">
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Mathematical condition</th>
+                            <th>Meaning</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Square</td><td>\(N\times N\)</td><td>One row and column per variable</td></tr>
+                        <tr><td>Symmetric</td><td>\(R=R^T\)</td><td>\(\rho_{ij}=\rho_{ji}\)</td></tr>
+                        <tr><td>Unit diagonal</td><td>\(R_{ii}=1\)</td><td>Correlation of a variable with itself</td></tr>
+                        <tr><td>Bounded entries</td><td>\(-1\leq R_{ij}\leq1\)</td><td>Cauchy–Schwarz inequality</td></tr>
+                        <tr><td>PSD</td><td>\(x^TRx\geq0\)</td><td>No linear combination has negative variance</td></tr>
+                        <tr><td>Nonnegative eigenvalues</td><td>\(\lambda_i\geq0\)</td><td>Equivalent to PSD for symmetric matrices</td></tr>
+                        <tr><td>Nonnegative determinant</td><td>\(\det(R)\geq0\)</td><td>Product of eigenvalues</td></tr>
+                        <tr><td>Trace</td><td>\(\operatorname{Tr}(R)=N\)</td><td>Sum of eigenvalues equals \(N\)</td></tr>
+                    </tbody>
+                </table>
+                <p>
+                    For this problem, the key property is positive semidefiniteness:
+                    \[
+                    x^TRx\geq0
+                    \quad\text{for every }x\in\mathbb R^N.
+                    \]
+                    If \(Y=x_1R_1+\cdots+x_NR_N\) is any linear combination of the standardized
+                    variables, then
+                    \[
+                    \operatorname{Var}(Y)
+                    =x^T\Sigma x\geq0.
+                    \]
+                    Thus PSD means that no linear combination of the variables has negative variance.
+                    Since a real symmetric matrix is positive semidefinite exactly when all of its
+                    eigenvalues are nonnegative, requiring \(R\) to be PSD also gives
+                    \(\det(R)\geq0\) and constrains the possible common correlation \(\rho\).
+                </p>
+            </div>
+        </details>
+        <div class="formula">
+            \[
+            R_i=\frac{X_i-\mathbb E[X_i]}{\sqrt{\operatorname{Var}(X_i)}}.
+            \]
+        </div>
+        <p>
+            The correlation matrix is
+            \[
+            \Sigma=
+            \begin{pmatrix}
+            1 &amp; \rho &amp; \cdots &amp; \rho\\
+            \rho &amp; 1 &amp; \cdots &amp; \rho\\
+            \vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+            \rho &amp; \rho &amp; \cdots &amp; 1
+            \end{pmatrix}
+            =(1-\rho)I_N+\rho J_N,
+            \]
+            where \(J_N\) is the \(N\times N\) matrix of ones.
+        </p>
+        <p>
+            The vector \(\mathbf 1=(1,\ldots,1)\) is an eigenvector of \(\Sigma\) with eigenvalue
+            \[
+            (1-\rho)+N\rho=1+(N-1)\rho.
+            \]
+            Every vector \(v\) orthogonal to \(\mathbf 1\) is an eigenvector with eigenvalue
+            \[
+            1-\rho.
+            \]
+            The eigenspace orthogonal to \(\mathbf 1\) has dimension \(N-1\), so these are repeated
+            eigenvalues.
+        </p>
+        <p>
+            A correlation matrix must be positive semidefinite. Therefore,
+            \[
+            1+(N-1)\rho\geq0,
+            \qquad
+            1-\rho\geq0.
+            \]
+            These inequalities give
+            \[
+            \boxed{-\frac1{N-1}\leq\rho\leq1}.
+            \]
+        </p>
+        <p>
+            The upper endpoint \(\rho=1\) occurs when all standardized variables are identical.
+            The lower endpoint \(\rho=-1/(N-1)\) occurs when the standardized variables sum to zero
+            almost surely:
+            \[
+            R_1+\cdots+R_N=0.
+            \]
+        </p>
+        <p>
+            For example, with \(N=2\), the lower bound is \(-1\). With \(N=3\), the lower bound is
+            \(-1/2\). Perfect negative correlation between more than two variables is impossible.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-22">
+        <h2>22. Uniform variables conditioned on \(X+Y&gt;1\)</h2>
+        <p>
+            <strong>Question:</strong> \(X\) and \(Y\) are independent standard-uniform random variables.
+            Define \(A=\{X+Y&gt;1\}\). What is the slope \(\beta\) in
+            \(Y=\alpha+\beta X+\varepsilon\) when the distribution is restricted to \(A\)?
+        </p>
+        <p>
+            <strong>Solution:</strong> Because \(X,Y\sim U(0,1)\) independently,
+            \[
+            f_{X,Y}(x,y)=1
+            \quad\text{on }[0,1]^2,
+            \]
+            and it is zero outside the unit square. The conditioning event is
+            \(A=\{X+Y&gt;1\}\).
+        </p>
+        <p>
+            Its probability is
+            \[
+            \mathbb P(A)
+            =
+            \int_0^1\int_{1-x}^{1}1\,dy\,dx
+            =
+            \int_0^1 x\,dx
+            =
+            \frac12.
+            \]
+            Geometrically, this is the upper-right triangle above the line \(x+y=1\).
+        </p>
+        <svg class="conditioning-triangle" viewBox="0 0 360 360" role="img" aria-label="Unit square with region X plus Y greater than one shaded">
+            <rect x="40" y="20" width="280" height="280" fill="#ffffff" stroke="#333"/>
+            <polygon points="40,20 320,300 320,20" fill="#cfe8d3" opacity="0.9"/>
+            <line x1="40" y1="20" x2="320" y2="300"
+                stroke="#000000" stroke-width="1" stroke-dasharray="8 6"/>
+            <g fill="#333" font-size="14">
+                <text x="180" y="335" text-anchor="middle" font-weight="bold">X</text>
+                <text x="18" y="160" text-anchor="middle" font-weight="bold">Y</text>
+                <text x="40" y="318" text-anchor="middle">0</text>
+                <text x="320" y="318" text-anchor="middle">1</text>
+                <text x="30" y="305" text-anchor="end">0</text>
+                <text x="30" y="25" text-anchor="end">1</text>
+                <text x="180" y="150" text-anchor="middle" fill="#23823f" font-weight="bold">X + Y &gt; 1</text>
+                <text x="112" y="286" text-anchor="middle" fill="#666">Area = 1/2</text>
+            </g>
+        </svg>
+        <p>
+            The conditional joint density follows directly from the definition
+            \[
+            f_{X,Y\mid A}(x,y)
+            =
+            \frac{f_{X,Y}(x,y)}{\mathbb P(A)}
+            =
+            \frac{1}{1/2}
+            =
+            2
+            \]
+            for \((x,y)\) inside the shaded triangle, and \(f_{X,Y\mid A}(x,y)=0\) outside it.
+            This is why \((X,Y)\) is uniform on \(A\), but with density \(2\) instead of the original
+            density \(1\).
+        </p>
+        <p>
+            The conditional marginal density of \(X\) is obtained by integrating over
+            \(1-x&lt;y&lt;1\):
+            \[
+            f_{X\mid A}(x)=2\int_{1-x}^{1}dy=2x,\qquad 0&lt;x&lt;1.
+            \]
+            By symmetry,
+            \[
+            f_{Y\mid A}(y)=2y,\qquad 0&lt;y&lt;1.
+            \]
+        </p>
+        <p>
+            Therefore,
+            \[
+            \mathbb E[X\mid A]
+            =
+            \mathbb E[Y\mid A]
+            =
+            2\int_0^1x^2\,dx
+            =
+            \frac23,
+            \]
+            and
+            \[
+            \mathbb E[X^2\mid A]
+            =
+            \mathbb E[Y^2\mid A]
+            =
+            2\int_0^1x^3\,dx
+            =
+            \frac12.
+            \]
+            Thus,
+            \[
+            \operatorname{Var}(X\mid A)
+            =
+            \operatorname{Var}(Y\mid A)
+            =
+            \frac12-\left(\frac23\right)^2
+            =
+            \frac1{18}.
+            \]
+        </p>
+        <p>
+            The conditional cross moment is
+            \[
+            \mathbb E[XY\mid A]
+            =
+            2\int_0^1\int_{1-x}^{1}xy\,dy\,dx.
+            \]
+            Since
+            \[
+            \int_{1-x}^{1}xy\,dy
+            =
+            x^2-\frac{x^3}{2},
+            \]
+            we obtain
+            \[
+            \mathbb E[XY\mid A]
+            =
+            2\int_0^1\left(x^2-\frac{x^3}{2}\right)dx
+            =
+            2\left(\frac13-\frac18\right)
+            =
+            \frac5{12}.
+            \]
+            Consequently,
+            \[
+            \operatorname{Cov}(X,Y\mid A)
+            =
+            \frac5{12}-\left(\frac23\right)^2
+            =
+            -\frac1{36}.
+            \]
+        </p>
+        <p>
+            <strong>Why does \(\beta=\operatorname{Cov}(X,Y\mid A)/\operatorname{Var}(X\mid A)\)?</strong>
+            The slope is the coefficient from minimizing the conditional mean squared error
+            \[
+            L(\alpha,\beta)
+            =
+            \mathbb E[(Y-\alpha-\beta X)^2\mid A].
+            \]
+            Differentiating with respect to \(\alpha\),
+            \[
+            \frac{\partial L}{\partial\alpha}
+            =
+            -2\mathbb E[Y-\alpha-\beta X\mid A]
+            =
+            0,
+            \]
+            gives
+            \[
+            \alpha
+            =
+            \mathbb E[Y\mid A]-\beta\mathbb E[X\mid A].
+            \]
+            Substituting this intercept into \(L\) is equivalent to minimizing the centered loss.
+            Differentiating with respect to \(\beta\) gives
+            \[
+            \frac{\partial L}{\partial\beta}
+            =
+            -2\mathbb E[
+            X(Y-\alpha-\beta X)\mid A
+            ]
+            =
+            0.
+            \]
+            Using the optimal intercept,
+            \[
+            \mathbb E[
+            (X-\mathbb E[X\mid A])
+            (Y-\mathbb E[Y\mid A])
+            \mid A
+            ]
+            =
+            \beta
+            \operatorname{Var}(X\mid A).
+            \]
+            Therefore,
+            \[
+            \beta
+            =
+            \frac{
+            \operatorname{Cov}(X,Y\mid A)
+            }{
+            \operatorname{Var}(X\mid A)
+            }.
+            \]
+        </p>
+        <p>
+            The conditional slope is therefore
+            \[
+            \beta
+            =
+            \frac{\operatorname{Cov}(X,Y\mid A)}
+                 {\operatorname{Var}(X\mid A)}
+            =
+            \frac{-1/36}{1/18}
+            =
+            \boxed{-\frac12}.
+            \]
+        </p>
+        <p>
+            <strong>Second solution: use the conditional regression function directly.</strong>
+            For the best linear predictor,
+            \[
+            \beta
+            =
+            \frac{d}{dx}
+            \mathbb E[Y\mid X=x,\ A],
+            \]
+            when the conditional mean is affine.
+        </p>
+        <p>
+            Conditioning on \(X=x\) and \(X+Y&gt;1\), the variable \(Y\) must satisfy
+            \(Y&gt;1-x\). Because the original distribution of \(Y\) is uniform and independent
+            of \(X\),
+            \[
+            Y\mid\{X=x,\ X+Y&gt;1\}
+            \sim U(1-x,1).
+            \]
+        </p>
+        <p>
+            The expectation of a uniform random variable on \([a,b]\) is
+            \[
+            \mathbb E[Y\mid X=x,\ A]
+            =
+            \frac{(1-x)+1}{2}
+            =
+            1-\frac{x}{2}.
+            \]
+            Comparing this conditional mean with
+            \[
+            \mathbb E[Y\mid X=x,\ A]
+            =
+            \alpha+\beta x,
+            \]
+            gives
+            \[
+            \alpha=1,
+            \qquad
+            \beta=\boxed{-\frac12}.
+            \]
+        </p>
+    </article>
+    
+    <article class="card" id="brainteaser-23">
+        <h2>23. Two dice with at least one six</h2>
+        <p>
+            <strong>Question:</strong> We throw two fair dice. Knowing that at least one die is a six,
+            what is the probability that both dice are six?
+        </p>
+        <p>
+            <strong>Solution:</strong> Let \(A\) be the event that at least one die is a six and \(B\)
+            be the event that both dice are six. The two-dice sample space has \(36\) equally likely
+            outcomes.
+        </p>
+        <p>
+            Event \(A\) contains \(11\) outcomes:
+            \[
+            (6,1),(6,2),(6,3),(6,4),(6,5),(6,6),
+            (1,6),(2,6),(3,6),(4,6),(5,6).
+            \]
+            Event \(B\) contains only \((6,6)\).
+        </p>
+        <p>
+            Therefore,
+            \[
+            \mathbb P(B\mid A)
+            =
+            \frac{\mathbb P(A\cap B)}{\mathbb P(A)}
+            =
+            \frac{1/36}{11/36}
+            =
+            \boxed{\frac1{11}}.
+            \]
+        </p>
+        <p>
+            It is tempting to answer \(1/6\) by assuming that a particular die is known to be six.
+            The correct conditioning event is only that at least one die is six, leaving 11 possible
+            ordered outcomes.
         </p>
     </article>
 
