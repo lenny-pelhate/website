@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Regression (OLS)</title>
+    <link rel="shortcut icon" href="./media/cs_icon.png">
+    <link rel="stylesheet" href="./site-navbar.css">
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['\\(', '\\)'], ['$', '$']], displayMath: [['\\[', '\\]']] },
+            options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root { --navy:#00155c; --blue:#003eba; --ink:#24304a; --pale:#eef3ff; --gold:#c69a32; }
+        body { margin:0; font-family:Arial,sans-serif; line-height:1.65; color:#222; background:#f5f7fb; }
+        main { max-width:1120px; margin:0 auto; padding:34px 24px 70px; }
+        h1,h2,h3,h4 { color:var(--navy); }
+        h1 { margin-top:0; font-size:2.35rem; }
+        h2 { border-bottom:2px solid #ccd6ef; padding-bottom:7px; margin-top:42px; }
+        h3 { margin-top:28px; }
+        .hero { background:linear-gradient(135deg,#00155c,#1348a8); color:white; border-radius:14px; padding:28px 32px; }
+        .hero h1,.hero p { color:white; }
+        .hero p { max-width:880px; margin-bottom:0; }
+        .toc { background:white; border-left:5px solid var(--gold); padding:18px 24px; border-radius:8px; margin:24px 0; }
+        .toc a { color:var(--blue); text-decoration:none; font-weight:bold; }
+        .card { background:white; border-radius:10px; padding:22px 26px; margin:20px 0; box-shadow:0 2px 10px rgba(0,0,0,.07); }
+        .formula { background:#f8faff; border-left:4px solid #5b78c7; padding:10px 16px; overflow-x:auto; }
+        .note { background:#fff8df; border-left:5px solid #d4a72c; padding:12px 16px; }
+        .definition { background:#edf8f1; border-left:5px solid #279b55; padding:12px 16px; }
+        .warning { background:#fff0f0; border-left:5px solid #c83d3d; padding:12px 16px; }
+        table { border-collapse:collapse; width:100%; margin:14px 0; }
+        th,td { border:1px solid #ccd3df; padding:8px 10px; text-align:left; vertical-align:top; }
+        th { background:#eaf0ff; color:var(--navy); }
+        code { background:#eef1f6; padding:1px 4px; border-radius:3px; }
+        .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+        .sim { background:#0e1730; color:white; border-radius:12px; padding:20px; }
+        .sim h3,.sim label,.sim output { color:white; }
+        canvas { width:100%; height:auto; background:#fbfcff; border-radius:8px; display:block; }
+        .controls { display:grid; grid-template-columns:repeat(3,minmax(120px,1fr)); gap:12px; margin:14px 0; }
+        .controls label { display:flex; flex-direction:column; font-size:.92rem; }
+        input[type=range] { width:100%; }
+        button { background:#d5a932; color:#171717; border:none; border-radius:6px; padding:8px 13px; font-weight:bold; cursor:pointer; }
+        .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+        .stat { background:#192646; padding:10px; border-radius:7px; }
+        .stat b { display:block; color:#f4ca58; }
+        @media(max-width:760px){ .grid2{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.stats{grid-template-columns:1fr} }
+    </style>
+</head>
+<body>
+<main>
+    <section class="hero">
+        <h1>Linear Regression (OLS)</h1>
+        <p>A compact quantitative-finance reference covering ordinary least squares, simple and multiple regression, matrix formulation, statistical inference, diagnostics, goodness-of-fit, and practical trading applications.</p>
+    </section>
+
+    <nav class="toc">
+        <b>Contents</b>
+        <ul>
+            <li><a href="#overview">Introduction: OLS overview and notation</a></li>
+            <li><a href="#simple">1. Simple linear regression</a></li>
+            <li><a href="#multiple">2. Multiple linear regression</a></li>
+            <li><a href="#inference">3. Statistical inference</a></li>
+            <li><a href="#diagnostics">4. Diagnostics and goodness of fit</a></li>
+            <li><a href="#regularization">5. Ridge and Lasso regularization</a></li>
+            <li><a href="#applications">6. Quantitative-finance applications</a></li>
+        </ul>
+    </nav>
+
+    <section id="overview">
+        <h2>Introduction: OLS overview and notation</h2>
+        <div class="card">
+            <p>Ordinary least squares (OLS) chooses the linear model that minimizes the sum of squared residuals. It is not a probability model by itself. The estimators are OLS algebra; inference such as standard errors and \(t\)-tests requires additional assumptions about the error process.</p>
+            <table>
+                <tr><th>Symbol</th><th>Conceptual meaning</th></tr>
+                <tr><td>\(i=1,\ldots,n\)</td><td>Observation index. In finance, one row may be a trading day, month, bar, or security.</td></tr>
+                <tr><td>\(y_i\)</td><td>Response or dependent variable: the quantity to explain/predict, such as stock return or bond spread.</td></tr>
+                <tr><td>\(x_i\)</td><td>Predictor or independent variable in simple regression, such as market return.</td></tr>
+                <tr><td>\(x_{ij}\)</td><td>Value of predictor \(j\) for observation \(i\) in multiple regression.</td></tr>
+                <tr><td>\(\beta_0\)</td><td>Population intercept: expected response when all predictors are zero.</td></tr>
+                <tr><td>\(\beta_j\)</td><td>Population slope for predictor \(j\): the ceteris-paribus change in expected \(y\) for one unit increase in \(x_j\).</td></tr>
+                <tr><td>\(\hat\beta_j\)</td><td>Estimated coefficient from the sample. It is random because the sample is random.</td></tr>
+                <tr><td>\(\varepsilon_i\)</td><td>Unobserved population error: all omitted influences and measurement noise.</td></tr>
+                <tr><td>\(e_i=y_i-\hat y_i\)</td><td>Residual: observed minus fitted response. It estimates the unobserved error.</td></tr>
+                <tr><td>\(\sigma^2\)</td><td>Population error variance: the average unexplained variation in the conditional response.</td></tr>
+                <tr><td>\(s^2\)</td><td>Residual variance estimator: an unbiased estimator of \(\sigma^2\) under the classical assumptions.</td></tr>
+            </table>
+        </div>
+    </section>
+
+    <section id="simple">
+        <h2>1. Simple linear regression</h2>
+        <div class="card">
+            <h3>1.1 Hypothesis and model</h3>
+            <p>The hypothesis is that the conditional mean of \(Y\) is linear in \(X\):</p>
+            <div class="formula">\[
+                H_0:\ E[Y|X=x]=\beta_0+\beta_1x.
+            \]</div>
+            <p>The observation-level model adds an error:</p>
+            <div class="formula">\[
+                y_i=\beta_0+\beta_1x_i+\varepsilon_i,\qquad i=1,\ldots,n.
+            \]</div>
+            <p>\(\beta_0\) is the line's intercept and \(\beta_1\) is its slope. A positive slope means that higher \(x\) is associated with higher expected \(y\); it does not by itself prove causality.</p>
+        </div>
+
+        <div class="card">
+            <h3>1.2 Classical OLS hypotheses and assumptions</h3>
+            <p>The word <i>hypothesis</i> here means the population assumptions under which a linear regression has the stated interpretation and the usual OLS inference is valid. These assumptions are not automatically true merely because a line has been fitted.</p>
+            <table>
+                <tr><th>Assumption</th><th>Mathematical statement / meaning</th><th>Violation or consequence</th></tr>
+                <tr>
+                    <td><b>Linearity / linear in parameters</b></td>
+                    <td>The conditional mean is linear in the parameters:
+                        \(E[Y|X=x]=\beta_0+\beta_1x\). The model must be linear in \(\beta_0,\beta_1\), not necessarily in the raw observed variables; transformations such as \(x^2\) or \(\log(x)\) can still be linear in parameters.</td>
+                    <td>A nonlinear functional form produces functional-form error. Residuals may show a curved pattern, and the fitted line may systematically miss the conditional mean.</td>
+                </tr>
+                <tr>
+                    <td><b>Exogeneity</b></td>
+                    <td>\(E[\varepsilon_i|X]=0\), or equivalently \(E[Y|X]=\beta_0+\beta_1X\) for the population model. The error has zero conditional mean at every predictor value.</td>
+                    <td>Endogeneity or omitted-variable bias. A predictor may be correlated with an omitted influence, measurement error, simultaneity, or reverse causality. OLS coefficients are then biased or inconsistent.</td>
+                </tr>
+                <tr>
+                    <td><b>No perfect multicollinearity</b></td>
+                    <td>The regressors are not exactly linearly dependent. In simple regression, \(X\) must vary: \(\sum_i(x_i-\bar x)^2&gt;0\). In multiple regression, \(X^TX\) is invertible.</td>
+                    <td>Perfect collinearity means the same information is contained in multiple regressors. There is no unique coefficient vector; individual coefficients cannot be identified.</td>
+                </tr>
+                <tr>
+                    <td><b>Homoscedasticity</b></td>
+                    <td>\(\operatorname{Var}(\varepsilon_i|X)=\sigma^2\) for every observation. The error variance is constant across predictor values.</td>
+                    <td>Heteroskedasticity. OLS coefficients remain unbiased under exogeneity, but conventional standard errors and \(t/F\) tests are inefficient or incorrect. Robust or HC/HAC standard errors are needed.</td>
+                </tr>
+                <tr>
+                    <td><b>No autocorrelation</b></td>
+                    <td>\(\operatorname{Cov}(\varepsilon_i,\varepsilon_j|X)=0\) for \(i\ne j\). Errors are uncorrelated across observations.</td>
+                    <td>Serial correlation or clustering. Conventional standard errors are usually too small or too large, so confidence intervals and tests are incorrect. Use HAC/Newey–West or clustered errors where appropriate.</td>
+                </tr>
+                <tr>
+                    <td><b>Random sampling</b></td>
+                    <td>The observations are a random sample from the population, or in a time-series setting, a stationary weakly dependent process with a well-defined sampling mechanism.</td>
+                    <td>Selection bias, survivorship bias, look-ahead bias, or a nonrepresentative sample can make the fitted coefficients describe the sample rather than the target population. In time series, random iid sampling is usually replaced by stationarity and weak dependence.</td>
+                </tr>
+                <tr>
+                    <td><b>Normality of errors</b></td>
+                    <td>\(\varepsilon_i|X\sim N(0,\sigma^2)\) for exact finite-sample \(t/F\) inference.</td>
+                    <td>Exact normal-theory tests are not justified. With sufficiently large samples, asymptotic inference may still be valid under regularity conditions, but residual nonnormality can indicate outliers or a misspecified model.</td>
+                </tr>
+            </table>
+            <div class="note"><b>Important distinction:</b> OLS can always minimize squared residuals without these assumptions. The assumptions determine whether the coefficients are unbiased/consistent, have the stated causal interpretation, and support the usual standard errors and hypothesis tests.</div>
+        </div>
+
+        <div class="card">
+            <h3>1.3 Why the conditional expectation is the model</h3>
+            <p>The conditional expectation \(E[Y|X=x]\) is the population average value of \(Y\) among observations whose predictor value is \(x\). It is the target of a regression because it is the best prediction of \(Y\) in mean-squared-error sense.</p>
+            <p>Let \(m(x)=E[Y|X=x]\). Decompose the response as:</p>
+            <div class="formula">\[
+                Y=m(X)+\varepsilon,
+                \qquad
+                \varepsilon=Y-m(X).
+            \]</div>
+            <p>By the definition of conditional expectation, the error has zero conditional mean:</p>
+            <div class="formula">\[
+                E[\varepsilon|X]
+                =E[Y-m(X)|X]
+                =E[Y|X]-m(X)=0.
+            \]</div>
+            <p>For any candidate predictor \(g(X)\), the conditional mean-squared error is:</p>
+            <div class="formula">\[
+                E[(Y-g(X))^2|X]
+                =E[(Y-m(X)+m(X)-g(X))^2|X].
+            \]</div>
+            <p>Expanding and using \(E[Y-m(X)|X]=0\) gives:</p>
+            <div class="formula">\[
+                E[(Y-g(X))^2|X]
+                =\operatorname{Var}(Y|X)+[m(X)-g(X)]^2.
+            \]</div>
+            <p>The first term is irreducible conditional variation. The second term is zero only when \(g(X)=m(X)\). Therefore, the conditional expectation is the unique best mean-squared predictor of \(Y\) given \(X\).</p>
+            <p>In simple linear regression, we impose the hypothesis that this conditional mean is linear:</p>
+            <div class="formula">\[
+                m(x)=E[Y|X=x]=\beta_0+\beta_1x.
+            \]</div>
+            <p>Thus \(y_i=\beta_0+\beta_1x_i+\varepsilon_i\) is not an arbitrary line. It says that the population average response at predictor value \(x_i\) lies on the line, and the observed \(y_i\) differs from that average by an error with zero conditional mean.</p>
+            <div class="warning"><b>Real-data nuance:</b> A real conditional expectation \(E[Y|X=x]\) need not be linear. A linear regression then represents a linear approximation or projection of the conditional mean. If the functional form is nonlinear, a fitted line can have a zero-mean residual on average but still systematically miss the true conditional mean. Residual plots and specification tests are therefore necessary.</div>
+        </div>
+
+        <div class="card">
+            <h3>1.4 How to choose the regression model</h3>
+            <p>The model choice should begin from the target question, not from the estimator name. A predictive model, a causal model, and a descriptive factor model may use the same OLS equation but require different assumptions and validation.</p>
+            <table>
+                <tr><th>Decision</th><th>Question to ask</th><th>Choice consequence</th></tr>
+                <tr><td><b>Target</b></td><td>Are you predicting an unseen \(y\), estimating a causal effect, or describing a historical association?</td><td>Prediction prioritizes out-of-sample error. Causality requires identification and exogeneity. Description can use association without claiming causality.</td></tr>
+                <tr><td><b>Response</b></td><td>Is \(Y\) continuous, bounded, count, binary, positive, or censored?</td><td>OLS is natural for continuous approximately linear responses. Binary/count/positive responses may require logistic, Poisson, Gamma, or Tobit models.</td></tr>
+                <tr><td><b>Functional form</b></td><td>Is the conditional mean approximately linear in parameters?</td><td>Use OLS if a linear specification is credible. A nonlinear \(m(x)\) may require transformations, splines, polynomials, interactions, or a nonlinear model.</td></tr>
+                <tr><td><b>Predictors</b></td><td>Are predictors observed before the response, contemporaneous, lagged, endogenous, or measured with error?</td><td>Forecasting requires availability at forecast time. Causal estimation may require IV or a design. Measurement error changes the interpretation of coefficients.</td></tr>
+                <tr><td><b>Dependence</b></td><td>Are observations iid, clustered, panel, or time-series?</td><td>Use clustered/HAC SEs for dependence. A time-series forecast needs chronological validation and stationarity/cointegration checks.</td></tr>
+                <tr><td><b>Dimension</b></td><td>Is \(p\) small relative to \(n\), or high-dimensional?</td><td>OLS is simple when full rank and enough observations exist. Ridge/Lasso are useful for high dimension, correlated predictors, or unstable estimates.</td></tr>
+                <tr><td><b>Interpretability</b></td><td>Must all coefficients have a direct economic meaning?</td><td>OLS offers direct coefficients. Ridge shrinks them; Lasso may remove variables. Black-box nonlinear models may predict well but explain less.</td></tr>
+            </table>
+            <p>A useful model-choice sequence is:</p>
+            <div class="formula">\[
+                \text{target}
+                \rightarrow \text{response type}
+                \rightarrow \text{functional form}
+                \rightarrow \text{identification}
+                \rightarrow \text{dependence}
+                \rightarrow \text{validation}.
+            \]</div>
+            <p>For a linear conditional mean, OLS is the natural first estimator because it minimizes squared prediction error and has a direct coefficient interpretation. It is not automatically the final estimator; a model can be linear but still require robust inference, regularization, IV, or a time-series correction.</p>
+        </div>
+
+        <div class="card">
+            <h3>1.5 OLS minimization problem</h3>
+            <p>For candidate coefficients \(b_0,b_1\), fitted values are \(\hat y_i=b_0+b_1x_i\). The residual is \(e_i=y_i-\hat y_i\). OLS minimizes:</p>
+            <div class="formula">\[
+                Q(b_0,b_1)=\sum_{i=1}^{n}(y_i-b_0-b_1x_i)^2.
+            \]</div>
+            <p>Taking partial derivatives and setting them to zero gives the normal equations:</p>
+            <div class="formula">\[
+                \frac{\partial Q}{\partial b_0}
+                =-2\sum_i(y_i-b_0-b_1x_i)=0,
+                \qquad
+                \frac{\partial Q}{\partial b_1}
+                =-2\sum_i x_i(y_i-b_0-b_1x_i)=0.
+            \]</div>
+            <p>The first equation gives \(b_0=\bar y-b_1\bar x\). Substituting into the second:</p>
+            <div class="formula">\[
+                \sum_i x_i(y_i-\bar y+b_1\bar x-b_1x_i)=0.
+            \]</div>
+            <p>After rearrangement:</p>
+            <div class="formula">\[
+                \hat\beta_1=
+                \frac{\sum_i(x_i-\bar x)(y_i-\bar y)}
+                     {\sum_i(x_i-\bar x)^2}
+                =
+                \frac{\operatorname{Cov}(X,Y)}{\operatorname{Var}(X)}.
+            \]</div>
+            <p>The covariance form is the sample covariance divided by sample variance. The intercept follows from the mean point:</p>
+            <div class="formula">\[
+                \hat\beta_0=\bar y-\hat\beta_1\bar x.
+            \]</div>
+            <p>For a new predictor \(x_0\), the fitted response is \(\hat y_0=\hat\beta_0+\hat\beta_1x_0\). The residual is \(e_i=y_i-\hat y_i\).</p>
+        </div>
+
+        <div class="card">
+            <h3>1.6 OLS estimator properties and Gauss–Markov</h3>
+            <p>Under \(y=X\beta+\varepsilon\), \(E[\varepsilon|X]=0\), and full rank, OLS is unbiased:</p>
+            <div class="formula">\[
+                \hat\beta=(X^TX)^{-1}X^Ty
+                =\beta+(X^TX)^{-1}X^T\varepsilon.
+            \]</div>
+            <p>Condition on \(X\):</p>
+            <div class="formula">\[
+                E[\hat\beta|X]
+                =\beta+(X^TX)^{-1}X^TE[\varepsilon|X]=\beta.
+            \]</div>
+            <p>Without exogeneity, \(E[\varepsilon|X]\ne0\), and the bias is:</p>
+            <div class="formula">\[
+                E[\hat\beta|X]-\beta
+                =(X^TX)^{-1}X^TE[\varepsilon|X].
+            \]</div>
+            <p>For homoskedastic independent errors, the covariance is:</p>
+            <div class="formula">\[
+                \operatorname{Var}(\hat\beta|X)
+                =(X^TX)^{-1}X^T
+                \operatorname{Var}(\varepsilon|X)
+                X(X^TX)^{-1}
+                =\sigma^2(X^TX)^{-1}.
+            \]</div>
+            <p>The Gauss–Markov theorem states that under linearity, exogeneity, full rank, homoskedasticity, and no autocorrelation, OLS is the best linear unbiased estimator (BLUE): among all linear unbiased estimators \(a^Ty\), OLS has the smallest variance for every linear combination \(a^T\beta\). “Best” means minimum variance, not minimum expected prediction error and not robustness to misspecification.</p>
+            <p>Under heteroskedasticity or autocorrelation, OLS remains unbiased under exogeneity, but it is no longer efficient and conventional standard errors are invalid. Feasible generalized least squares (GLS) can be more efficient if the error covariance structure is known, while robust/HAC errors preserve OLS coefficients and improve inference.</p>
+            <div class="note"><b>Consistency:</b> With random sampling and full rank, \(\hat\beta\to_p\beta\) under exogeneity and appropriate regularity conditions. Consistency means the estimator converges to the population coefficient as \(n\) grows. It does not mean the model is causal or that the coefficient is stable in a different economic regime.</div>
+        </div>
+
+        <div class="sim">
+            <h3>Interactive simple-regression simulation</h3>
+            <p>Move the intercept and slope. The red segments are residuals. The OLS button restores the exact minimizer. The data are generated from \(y=1.2+0.8x+\varepsilon\), where \(\varepsilon\) is random noise.</p>
+            <canvas id="simpleCanvas" width="900" height="430"></canvas>
+            <div class="controls">
+                <label>Intercept <input id="simpleB0" type="range" min="-3" max="5" step=".05" value="1"><output id="simpleB0v">1.00</output></label>
+                <label>Slope <input id="simpleB1" type="range" min="-2" max="3" step=".05" value=".8"><output id="simpleB1v">0.80</output></label>
+                <label>Noise <input id="simpleNoise" type="range" min=".2" max="3" step=".1" value="1"><output id="simpleNoisev">1.0</output></label>
+            </div>
+            <button id="simpleOLS">Set exact OLS coefficients</button>
+            <button id="simpleRegenerate">Generate new data</button>
+            <div class="stats">
+                <div class="stat"><b>RSS</b><span id="simpleRSS">—</span></div>
+                <div class="stat"><b>OLS intercept</b><span id="simpleOlsB0">—</span></div>
+                <div class="stat"><b>OLS slope</b><span id="simpleOlsB1">—</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="multiple">
+        <h2>2. Multiple linear regression</h2>
+        <div class="card">
+            <h3>3.1 Hypothesis and model</h3>
+            <p>The hypothesis is that the conditional mean of \(Y\) is linear in all \(p\) predictors:</p>
+            <div class="formula">\[
+                H_0:\ E[Y|X_1=x_1,\ldots,X_p=x_p]
+                =\beta_0+\beta_1x_1+\cdots+\beta_px_p.
+            \]</div>
+            <p>With \(p\) predictors, the population conditional mean is:</p>
+            <div class="formula">\[
+                E[Y|X_1=x_1,\ldots,X_p=x_p]
+                =\beta_0+\beta_1x_1+\cdots+\beta_px_p.
+            \]</div>
+            <p>For observation \(i\):</p>
+            <div class="formula">\[
+                y_i=\beta_0+\beta_1x_{i1}+\cdots+\beta_px_{ip}+\varepsilon_i.
+            \]</div>
+            <p>\(\beta_j\) is the partial slope: the expected change in \(y\) for a one-unit increase in \(x_j\), holding every other predictor fixed. This interpretation is causal only if the model and identification strategy support it.</p>
+        </div>
+
+        <div class="card">
+            <h3>3.2 Matrix formulation</h3>
+            <p>Let \(y\) be the \(n\times1\) response vector, \(X\) the \(n\times(p+1)\) design matrix with a first column of ones, and \(\beta\) the \((p+1)\times1\) coefficient vector:</p>
+            <div class="formula">\[
+                y=\begin{bmatrix}y_1\\ \vdots\\ y_n\end{bmatrix},\quad
+                X=\begin{bmatrix}
+                1&amp;x_{11}&amp;\cdots&amp;x_{1p}\\
+                \vdots&amp;\vdots&amp;&amp;\vdots\\
+                1&amp;x_{n1}&amp;\cdots&amp;x_{np}
+                \end{bmatrix},\quad
+                \beta=\begin{bmatrix}\beta_0\\\beta_1\\\vdots\\\beta_p\end{bmatrix}.
+            \]</div>
+            <p>The model is \(y=X\beta+\varepsilon\). The fitted vector is \(\hat y=X\hat\beta\), and the residual vector is \(e=y-X\hat\beta\).</p>
+            <p>OLS minimizes:</p>
+            <div class="formula">\[
+                Q(\beta)=(y-X\beta)^T(y-X\beta)
+                =y^Ty-2\beta^TX^Ty+\beta^TX^TX\beta.
+            \]</div>
+            <p>Differentiate with respect to \(\beta\):</p>
+            <div class="formula">\[
+                \nabla_\beta Q=-2X^Ty+2X^TX\beta.
+            \]</div>
+            <p>Set the gradient to zero. If \(X^TX\) is invertible, the unique OLS estimator is:</p>
+            <div class="formula">\[
+                \boxed{\hat\beta=(X^TX)^{-1}X^Ty.}
+            \]</div>
+            <p>If \(X^TX\) is singular, predictors are exactly collinear. The inverse does not exist; a generalized inverse or regularization is required. Exact collinearity makes individual coefficients non-identifiable.</p>
+        </div>
+
+        <div class="card">
+            <h3>3.3 Partial slopes, interactions and collinearity</h3>
+            <p>For \(p=2\), the fitted response is:</p>
+            <div class="formula">\[
+                \hat y_i=\hat\beta_0+\hat\beta_1x_{i1}+\hat\beta_2x_{i2}.
+            \]</div>
+            <p>Holding \(x_2\) fixed, a one-unit increase in \(x_1\) changes fitted \(y\) by \(\hat\beta_1\):</p>
+            <div class="formula">\[
+                \hat y(x_1+1,x_2)-\hat y(x_1,x_2)=\hat\beta_1.
+            \]</div>
+            <p>This is a partial slope, not a total association. A simple regression of \(y\) on \(x_1\) may give a different slope because the omitted predictor \(x_2\) can be correlated with \(x_1\).</p>
+            <p>The Frisch–Waugh–Lovell theorem gives a useful interpretation. To obtain \(\hat\beta_1\), regress \(x_1\) on all other predictors, collect the residual \(r_1\), regress \(y\) on all other predictors, collect residual \(r_y\), and then regress \(r_y\) on \(r_1\):</p>
+            <div class="formula">\[
+                \hat\beta_1=\frac{\sum_i r_{i1}r_{iy}}{\sum_i r_{i1}^2}.
+            \]</div>
+            <p>Thus \(\hat\beta_1\) is the association between \(y\) and \(x_1\) after both have been stripped of the linear information contained in the other predictors.</p>
+            <p>For exact collinearity, there exists a nonzero vector \(c\) such that \(Xc=0\). Then:</p>
+            <div class="formula">\[
+                X(\beta+c)=X\beta,
+            \]</div>
+            <p>so the fitted values and RSS are identical for infinitely many coefficient vectors. The data cannot distinguish the individual coefficients. Ridge/Lasso can produce a selected solution, but they do not recover the true population coefficients without additional identifying restrictions.</p>
+            <p>Near collinearity is different from exact collinearity. The predictors are not identical, but they contain almost the same information. Then \(X^TX\) is invertible but ill-conditioned, so small data changes can produce large coefficient changes and large standard errors.</p>
+            <div class="note"><b>Interaction terms:</b> An interaction model \(y=\beta_0+\beta_1x+\beta_2z+\beta_3xz+\varepsilon\) makes the slope on \(x\) equal \(\beta_1+\beta_3z\). The main effect \(\beta_1\) is then the effect of \(x\) at \(z=0\), not a constant effect across all \(z\). Center predictors before creating interactions to improve numerical stability and interpretation.</div>
+        </div>
+
+        <div class="sim">
+            <h3>Interactive 2-predictor regression plane</h3>
+            <p>The canvas projects a 3D scatter \((x_1,x_2,y)\) onto 2D. Move \(\beta_0,\beta_1,\beta_2\) to change the fitted plane. The OLS button sets the exact least-squares plane. The response is generated from \(y=1+0.8x_1-0.5x_2+\varepsilon\).</p>
+            <canvas id="multipleCanvas" width="900" height="470"></canvas>
+            <div class="controls">
+                <label>\(\beta_0\) <input id="mB0" type="range" min="-3" max="5" step=".05" value="1"><output id="mB0v">1.00</output></label>
+                <label>\(\beta_1\) <input id="mB1" type="range" min="-2" max="3" step=".05" value=".8"><output id="mB1v">0.80</output></label>
+                <label>\(\beta_2\) <input id="mB2" type="range" min="-2" max="2" step=".05" value="-0.5"><output id="mB2v">-0.50</output></label>
+            </div>
+            <button id="multipleOLS">Set exact OLS plane</button>
+            <button id="multipleRegenerate">Generate new data</button>
+            <div class="stats">
+                <div class="stat"><b>RSS</b><span id="multipleRSS">—</span></div>
+                <div class="stat"><b>OLS \(\beta_1\)</b><span id="multipleOlsB1">—</span></div>
+                <div class="stat"><b>OLS \(\beta_2\)</b><span id="multipleOlsB2">—</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="inference">
+        <h2>3. Statistical inference</h2>
+        <div class="card">
+            <h3>4.1 Residual variance estimator</h3>
+            <p>Residual variance measures the typical unexplained squared variation after fitting the model. The estimator is:</p>
+            <div class="formula">\[
+                s^2=\frac{\sum_i e_i^2}{n-p-1}
+                =\frac{\operatorname{RSS}}{n-k},
+            \]</div>
+            <p>where \(k=p+1\) is the number of fitted coefficients including the intercept. We divide by \(n-k\), not \(n\), because OLS uses \(k\) degrees of freedom to fit the coefficients. This makes \(s^2\) unbiased for \(\sigma^2\) under the classical assumptions.</p>
+            <p>Conceptually, \(s^2\) is the average unexplained variation per residual degree of freedom. The residual standard error is \(s=\sqrt{s^2}\), measured in the same units as \(y\). In finance, \(s\) may be interpreted as the typical unexplained return/spread magnitude, but it is not a downside-risk measure by itself.</p>
+        </div>
+        <div class="card">
+            <h3>4.2 Standard errors, \(t\)-tests and confidence intervals</h3>
+            <p>Under homoskedastic independent errors,</p>
+            <div class="formula">\[
+                \operatorname{Var}(\hat\beta)=\sigma^2(X^TX)^{-1}.
+            \]</div>
+            <p>Replace \(\sigma^2\) with \(s^2\):</p>
+            <div class="formula">\[
+                \widehat{\operatorname{Var}}(\hat\beta)
+                =s^2(X^TX)^{-1}.
+            \]</div>
+            <p>The standard error of \(\hat\beta_j\) is the square root of the \(j\)-th diagonal element. The \(t\)-statistic for \(H_0:\beta_j=0\) is:</p>
+            <div class="formula">\[
+                t_j=\frac{\hat\beta_j}{SE(\hat\beta_j)}.
+            \]</div>
+            <p>A large absolute \(t\)-statistic is evidence that the estimated coefficient is far from zero relative to sampling uncertainty. It does not prove economic significance or causality. A confidence interval is:</p>
+            <div class="formula">\[
+                \hat\beta_j\pm t_{1-\alpha/2,n-k}SE(\hat\beta_j).
+            \]</div>
+        </div>
+
+        <div class="card">
+            <h3>4.3 Derivation of variance, \(t\)-tests and \(F\)-tests</h3>
+            <p>For the classical model \(\varepsilon|X\sim N(0,\sigma^2I)\), the OLS estimator is normally distributed:</p>
+            <div class="formula">\[
+                \hat\beta|X\sim N\left(\beta,\sigma^2(X^TX)^{-1}\right).
+            \]</div>
+            <p>This follows because \(\hat\beta-\beta=(X^TX)^{-1}X^T\varepsilon\) is a linear transformation of a normal vector. The residual variance estimator is:</p>
+            <div class="formula">\[
+                s^2=\frac{e^Te}{n-k},
+                \qquad
+                \frac{(n-k)s^2}{\sigma^2}\sim\chi^2_{n-k}.
+            \]</div>
+            <p>For coefficient \(j\), the standardized statistic is:</p>
+            <div class="formula">\[
+                \frac{\hat\beta_j-\beta_j}{\sigma\sqrt{[(X^TX)^{-1}]_{jj}}}
+                \sim N(0,1).
+            \]</div>
+            <p>Replacing \(\sigma\) with \(s\) creates a \(t\)-statistic with \(n-k\) degrees of freedom:</p>
+            <div class="formula">\[
+                t_j=\frac{\hat\beta_j-\beta_j}
+                {s\sqrt{[(X^TX)^{-1}]_{jj}}}
+                \sim t_{n-k}.
+            \]</div>
+            <p>For a joint hypothesis \(H_0:R\beta=r\), use the Wald/F statistic:</p>
+            <div class="formula">\[
+                F=\frac{(R\hat\beta-r)^T
+                [R\,s^2(X^TX)^{-1}R^T]^{-1}
+                (R\hat\beta-r)}{q},
+            \]</div>
+            <p>where \(q\) is the number of restrictions. Under the null, \(F\sim F_{q,n-k}\). A joint test is different from several individual \(t\)-tests: individual tests may all be insignificant while a combination of coefficients is jointly significant, especially with correlated predictors.</p>
+            <p>For a confidence interval, a 95% interval is:</p>
+            <div class="formula">\[
+                \hat\beta_j\pm t_{0.975,n-k}\,SE(\hat\beta_j).
+            \]</div>
+            <p>Interpretation: across repeated samples under the model, 95% of such intervals contain the true coefficient. It does not mean a particular interval has a 95% probability of containing the fixed unknown coefficient under a frequentist interpretation.</p>
+        </div>
+    </section>
+
+    <section id="diagnostics">
+        <h2>4. Diagnostics and goodness of fit</h2>
+        <div class="card">
+            <h3>5.1 RSS, SST, ESS and \(R^2\)</h3>
+            <p>For \(\bar y=n^{-1}\sum_i y_i\):</p>
+            <div class="formula">\[
+                \operatorname{RSS}=\sum_i(y_i-\hat y_i)^2,\quad
+                \operatorname{SST}=\sum_i(y_i-\bar y)^2,\quad
+                \operatorname{ESS}=\sum_i(\hat y_i-\bar y)^2.
+            \]</div>
+            <p>RSS is unexplained variation. SST is total variation around the sample mean. ESS is explained variation. With an intercept and OLS, \(SST=ESS+RSS\).</p>
+            <div class="formula">\[
+                R^2=1-\frac{\operatorname{RSS}}{\operatorname{SST}}
+                   =\frac{\operatorname{ESS}}{\operatorname{SST}}.
+            \]</div>
+            <p>\(R^2\) is the fraction of sample response variation explained by the fitted model. It is not a probability, not proof of predictive skill, and not a direct measure of causality. It may be negative in an out-of-sample test because out-of-sample predictions can perform worse than the sample mean.</p>
+            <table>
+                <tr><th>Measure</th><th>What it measures</th><th>Pros</th><th>Cons</th></tr>
+                <tr><td>RSS</td><td>Total squared residual error.</td><td>Direct OLS objective; units squared.</td><td>Increases with sample size; hard to compare datasets.</td></tr>
+                <tr><td>SST</td><td>Total response variation around its mean.</td><td>Natural baseline variation.</td><td>Depends on the sample and response scale.</td></tr>
+                <tr><td>ESS</td><td>Variation of fitted values around mean.</td><td>Shows modeled variation.</td><td>Can be misleading if model is overfit.</td></tr>
+                <tr><td>\(R^2\)</td><td>Explained fraction of in-sample SST.</td><td>Scale-free and familiar.</td><td>Never decreases when predictors are added; not predictive validation.</td></tr>
+                <tr><td>Adjusted \(R^2\)</td><td>\(R^2\) penalized for added coefficients.</td><td>Discourages unnecessary predictors.</td><td>Not a true out-of-sample score; can still favor spurious variables.</td></tr>
+            </table>
+            <p>Adjusted \(R^2\):</p>
+            <div class="formula">\[
+                R^2_{\mathrm{adj}}
+                =1-(1-R^2)\frac{n-1}{n-p-1}.
+            \]</div>
+            <p>It penalizes the addition of predictors through the denominator degrees of freedom. It may decrease when a new predictor adds little explanatory power. It is still an in-sample statistic and should not replace out-of-sample validation.</p>
+        </div>
+        <div class="card">
+            <h3>4.2 Classical assumptions and diagnostics</h3>
+            <ul>
+                <li><b>Linearity:</b> conditional mean is linear. Diagnose with residual-vs-fitted plots and added-variable plots.</li>
+                <li><b>Exogeneity:</b> \(E[\varepsilon|X]=0\). Violations create omitted-variable bias and endogeneity.</li>
+                <li><b>Full rank:</b> \(X^TX\) is invertible; no exact collinearity.</li>
+                <li><b>Homoskedasticity:</b> \(\operatorname{Var}(\varepsilon_i|X)=\sigma^2\). Diagnose with residual spread versus fitted values.</li>
+                <li><b>Independence:</b> errors are independent. Financial returns often exhibit serial dependence and volatility clustering.</li>
+                <li><b>Normality:</b> needed for exact finite-sample \(t/F\) inference. With large samples, central-limit arguments can support asymptotic inference.</li>
+            </ul>
+            <p>In time-series finance, standard OLS standard errors are often invalid because residuals are serially correlated or heteroskedastic. Use HAC/Newey–West errors, clustered errors, or time-series models as appropriate.</p>
+            <div class="warning"><b>Important:</b> A high \(R^2\) can coexist with severe residual autocorrelation, unstable coefficients, look-ahead bias, or a nonstationary relationship. Validate on untouched future data.</div>
+        </div>
+        <div class="card">
+            <h3>4.3 Common regression diagnostics</h3>
+            <p>Diagnostics identify why the model or its inference may be unreliable. A test is evidence, not a mechanical command to change the model; inspect the economic process and the residual pattern before acting.</p>
+            <table>
+                <tr><th>Problem</th><th>Diagnostic / test</th><th>Typical response</th></tr>
+                <tr><td><b>Multicollinearity</b></td><td>Variance inflation factor (VIF), correlation matrix, condition number. VIF for predictor \(j\) is \(1/(1-R_j^2)\), where \(R_j^2\) comes from regressing predictor \(j\) on all other predictors.</td><td>Remove a redundant variable, combine correlated variables, use a factor/portfolio, or regularize. A high VIF does not itself mean a coefficient is wrong; it means its standard error is inflated.</td></tr>
+                <tr><td><b>Heteroskedasticity</b></td><td>Breusch–Pagan or White test; residual-vs-fitted plot; residual spread by predictor group.</td><td>Use heteroskedasticity-robust HC standard errors, weighted least squares, or a variance model. Robust SEs improve inference but do not change the OLS coefficients.</td></tr>
+                <tr><td><b>Autocorrelation</b></td><td>Durbin–Watson for first-order serial correlation; Breusch–Godfrey for higher-order serial correlation; ACF/PACF of residuals.</td><td>Use HAC/Newey–West standard errors, include lagged terms, or use a time-series model. HAC SEs handle serial correlation and heteroskedasticity but require sufficient sample length.</td></tr>
+                <tr><td><b>Non-stationarity</b></td><td>Augmented Dickey–Fuller (ADF) tests the unit-root null; KPSS tests stationarity as the null. Use both for a more informative comparison.</td><td>Difference the series, detrend, model cointegration, or use an error-correction model. A regression of two nonstationary series can produce a spurious \(R^2\) and \(t\)-statistics.</td></tr>
+                <tr><td><b>Nonlinearity / functional-form error</b></td><td>Residual-vs-fitted plot, residual-vs-predictor plots, added-variable plots, RESET test.</td><td>Transform variables, add polynomial/spline terms, use interactions, or use a nonlinear model. A transformed variable may remain linear in parameters.</td></tr>
+                <tr><td><b>Outliers / influential observations</b></td><td>Cook's distance, leverage, studentized residuals, DFBETAS. Cook's distance measures the change in all fitted coefficients when one observation is removed.</td><td>Investigate data errors, market shocks, and regime changes. Remove an observation only with a documented error or a prespecified rule; otherwise report robust or sensitivity results.</td></tr>
+                <tr><td><b>Endogeneity</b></td><td>Hausman test compares OLS and IV estimates; instrument relevance/exogeneity tests; omitted-variable reasoning; falsification checks.</td><td>Use instrumental variables (IV/2SLS), an experimental or natural-experiment design, lagged predictors, or a structural model. A valid instrument must be relevant and exogenous.</td></tr>
+            </table>
+            <div class="note"><b>Sequential workflow:</b> (1) define the target population and forecast horizon, (2) inspect the data and functional form, (3) test/visualize residual problems, (4) choose a correction, and (5) validate out of sample. A test result should not override economic reasoning.</div>
+        </div>
+    </section>
+
+    <section id="regularization">
+        <h2>5. Ridge and Lasso regularization</h2>
+        <div class="card">
+            <h3>5.1 Purpose and shared linear model</h3>
+            <p>Ridge and Lasso are regularized least-squares estimators. They keep the same linear model \(y=X\beta+\varepsilon\), but add a penalty to the OLS objective. The purpose is to control coefficient size, stabilize estimates when predictors are correlated, and—for Lasso—possibly set some coefficients exactly to zero.</p>
+            <p>The hypothesis remains that the conditional mean is linear:</p>
+            <div class="formula">\[
+                E[Y|X]=X\beta.
+            \]</div>
+            <p>Regularization does not make the model causal. It changes the estimator. Exogeneity, data quality, and the target population remain essential.</p>
+            <div class="warning"><b>Standardize predictors:</b> Ridge and Lasso penalties are scale-dependent. Before fitting, standardize continuous predictors to mean zero and unit standard deviation, and apply the penalty only to coefficients of standardized predictors. The intercept is normally left unpenalized. Transform back to the original units for interpretation.</div>
+        </div>
+
+        <div class="card">
+            <h3>5.2 Ridge regression (L2 penalty)</h3>
+            <p>Ridge minimizes squared residuals plus a squared coefficient penalty:</p>
+            <div class="formula">\[
+                \hat\beta_{\mathrm{ridge}}
+                =\arg\min_\beta
+                \left\{
+                \|y-X\beta\|_2^2+\lambda\|\beta\|_2^2
+                \right\},
+                \qquad
+                \|\beta\|_2^2=\sum_{j=1}^{p}\beta_j^2.
+            \]</div>
+            <p>The intercept is usually excluded from the penalty. \(\lambda\geq0\) controls shrinkage. If \(\lambda=0\), Ridge equals OLS. As \(\lambda\to\infty\), all penalized coefficients approach zero.</p>
+            <p>Derivation: expand the objective:</p>
+            <div class="formula">\[
+                Q_{\mathrm{R}}(\beta)
+                =y^Ty-2\beta^TX^Ty+\beta^TX^TX\beta
+                +\lambda\beta^T\beta.
+            \]</div>
+            <p>Differentiate and set the gradient to zero:</p>
+            <div class="formula">\[
+                \nabla_\beta Q_{\mathrm{R}}
+                =-2X^Ty+2X^TX\beta+2\lambda\beta=0.
+            \]</div>
+            <p>Therefore:</p>
+            <div class="formula">\[
+                \boxed{
+                \hat\beta_{\mathrm{ridge}}
+                =(X^TX+\lambda I)^{-1}X^Ty.
+                }
+            \]</div>
+            <p>The \(\lambda I\) term makes \(X^TX+\lambda I\) positive definite for \(\lambda&gt;0\), so a unique solution exists even when predictors are exactly collinear. Ridge does not set coefficients exactly to zero; it shrinks all of them toward zero.</p>
+            <table>
+                <tr><th>Pros</th><th>Cons / limits</th></tr>
+                <tr><td>Stable when predictors are correlated; handles multicollinearity; unique solution with \(\lambda&gt;0\); often improves out-of-sample prediction.</td><td>Does not perform variable selection; retains all predictors; coefficient shrinkage can create bias; interpretation can be difficult; \(\lambda\) must be chosen by cross-validation or a criterion.</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>5.3 Lasso regression (L1 penalty)</h3>
+            <p>Lasso minimizes squared residuals plus an absolute-value coefficient penalty:</p>
+            <div class="formula">\[
+                \hat\beta_{\mathrm{lasso}}
+                =\arg\min_\beta
+                \left\{
+                \|y-X\beta\|_2^2+\lambda\|\beta\|_1
+                \right\},
+                \qquad
+                \|\beta\|_1=\sum_{j=1}^{p}|\beta_j|.
+            \]</div>
+            <p>Again, \(\lambda=0\) gives OLS and larger \(\lambda\) produces stronger shrinkage. Unlike Ridge, Lasso can set coefficients exactly to zero, which performs variable selection.</p>
+            <p>The absolute value is not differentiable at zero, so the derivation uses subgradients or KKT conditions. Let \(f(\beta)=\|y-X\beta\|_2^2+\lambda\|\beta\|_1\). At an optimum:</p>
+            <div class="formula">\[
+                -2X^T(y-X\beta)+\lambda s=0,
+            \]</div>
+            <p>where \(s_j=\operatorname{sign}(\beta_j)\) when \(\beta_j\ne0\), and \(s_j\in[-1,1]\) when \(\beta_j=0\). This gives the KKT conditions:</p>
+            <div class="formula">\[
+                2X_j^T(y-X\beta)=\lambda\,\operatorname{sign}(\beta_j),
+                \quad \beta_j\ne0,
+            \]</div>
+            <div class="formula">\[
+                |2X_j^T(y-X\beta)|\leq\lambda,
+                \quad \beta_j=0.
+            \]</div>
+            <p>For a nonzero coefficient, the residual correlation with predictor \(j\) must equal the penalty threshold. For a zero coefficient, the residual correlation must be within the threshold, so the coefficient is excluded. This is the mathematical reason Lasso can produce exact zeros.</p>
+            <table>
+                <tr><th>Pros</th><th>Cons / limits</th></tr>
+                <tr><td>Performs sparse variable selection; improves interpretability; can reduce overfitting; useful for high-dimensional data.</td><td>Arbitrary selection among highly correlated predictors; unstable selection under data changes; can omit a relevant correlated variable; no unique solution in exact collinearity; inference after Lasso selection is not ordinary OLS inference.</td></tr>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>5.4 Choosing \(\lambda\), interpretation and limits</h3>
+            <p>\(\lambda\) is a tuning parameter, not a population coefficient. Choose it using time-aware cross-validation, rolling/expanding validation, or a prespecified information criterion. In financial time series, random K-fold cross-validation can leak future information; use forward-chaining validation.</p>
+            <p>Ridge and Lasso trade bias for variance. They may reduce expected prediction error, but the fitted coefficients are shrunk and should not automatically be interpreted as unbiased population effects. Lasso's selected variables can change with the sample, and post-selection \(p\)-values are invalid unless a valid post-selection inference method is used.</p>
+            <div class="note"><b>Practical rule:</b> Use Ridge when correlated predictors should all remain in the model and stability is the priority. Use Lasso when a sparse interpretable model is desired. If correlated groups should be selected together, Elastic Net combines L1 and L2 penalties.</div>
+        </div>
+    </section>
+
+    <section id="applications">
+        <h2>6. Quantitative-finance applications</h2>
+        <div class="card">
+            <ul>
+                <li><b>Market beta:</b> regress an asset's excess return on a market excess return. The slope estimates beta, while the intercept is Jensen's alpha in the simple factor model.</li>
+                <li><b>Factor models:</b> regress asset returns on market, size, value, momentum, or macro factors. Coefficients are factor exposures.</li>
+                <li><b>Pairs trading:</b> regress one asset price/return on another to estimate the hedge ratio. Residuals may be tested for mean reversion.</li>
+                <li><b>Yield-curve/credit spreads:</b> model spreads using duration, liquidity, ratings, volatility, and macro predictors.</li>
+                <li><b>Execution:</b> model transaction cost versus order size, volatility, and liquidity.</li>
+                <li><b>Forecasting:</b> use lagged predictors and out-of-sample tests. A model that fits historical data can fail on future data.</li>
+            </ul>
+            <div class="note"><b>Trading caution:</b> In financial data, predictors and responses are often persistent, correlated, nonstationary, heteroskedastic, and serially dependent. OLS coefficients can look statistically strong while the economic relationship changes. Always check time-series diagnostics and perform out-of-sample, walk-forward validation.</div>
+        </div>
+    </section>
+</main>
+<script src="./site-navbar.js"></script>
+<script>
+(function(){
+    const canvas=document.getElementById('simpleCanvas'),ctx=canvas.getContext('2d');
+    const b0=document.getElementById('simpleB0'),b1=document.getElementById('simpleB1'),noise=document.getElementById('simpleNoise');
+    let data=[],ols={b0:0,b1:0};
+    function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+    function generate(){data=[];for(let i=0;i<35;i++){let x=-4+8*Math.random(),y=1.2+.8*x+Number(noise.value)*randn();data.push({x,y});}computeOLS();draw();}
+    function computeOLS(){let xm=data.reduce((s,d)=>s+d.x,0)/data.length,ym=data.reduce((s,d)=>s+d.y,0)/data.length,num=0,den=0;data.forEach(d=>{num+=(d.x-xm)*(d.y-ym);den+=(d.x-xm)**2});ols.b1=num/den;ols.b0=ym-ols.b1*xm;}
+    function draw(){let W=canvas.width,H=canvas.height,p={l:65,r:25,t:25,b:50},pw=W-p.l-p.r,ph=H-p.t-p.b,sx=x=>p.l+(x+5)/10*pw,sy=y=>p.t+(10-y)/13*ph;ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcff';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#ccd3df';ctx.lineWidth=1;for(let k=0;k<=10;k++){let x=-5+k;ctx.beginPath();ctx.moveTo(sx(x),p.t);ctx.lineTo(sx(x),p.t+ph);ctx.stroke();}for(let k=0;k<=13;k++){let y=-3+k;ctx.beginPath();ctx.moveTo(p.l,sy(y));ctx.lineTo(p.l+pw,sy(y));ctx.stroke();}ctx.strokeStyle='#24304a';ctx.beginPath();ctx.moveTo(p.l,p.t+ph);ctx.lineTo(p.l+pw,p.t+ph);ctx.moveTo(p.l,p.t);ctx.lineTo(p.l,p.t+ph);ctx.stroke();let B0=Number(b0.value),B1=Number(b1.value),rss=0;data.forEach(d=>{let fit=B0+B1*d.x,e=d.y-fit,rssAdd=e*e;rss+=rssAdd;ctx.strokeStyle='#df4b4b';ctx.beginPath();ctx.moveTo(sx(d.x),sy(d.y));ctx.lineTo(sx(d.x),sy(fit));ctx.stroke();ctx.fillStyle='#003eba';ctx.beginPath();ctx.arc(sx(d.x),sy(d.y),4.5,0,2*Math.PI);ctx.fill();});ctx.strokeStyle='#e0a626';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx(-5),sy(B0-5*B1));ctx.lineTo(sx(5),sy(B0+5*B1));ctx.stroke();ctx.lineWidth=1;document.getElementById('simpleB0v').value=B0.toFixed(2);document.getElementById('simpleB1v').value=B1.toFixed(2);document.getElementById('simpleNoisev').value=Number(noise.value).toFixed(1);document.getElementById('simpleRSS').textContent=rss.toFixed(2);document.getElementById('simpleOlsB0').textContent=ols.b0.toFixed(3);document.getElementById('simpleOlsB1').textContent=ols.b1.toFixed(3);}
+    [b0,b1,noise].forEach(e=>e.addEventListener('input',()=>{if(e===noise)generate();else draw();}));
+    document.getElementById('simpleOLS').onclick=()=>{b0.value=ols.b0;b1.value=ols.b1;draw();};
+    document.getElementById('simpleRegenerate').onclick=generate;generate();
+})();
+(function(){
+    const canvas=document.getElementById('multipleCanvas'),ctx=canvas.getContext('2d');
+    const b0=document.getElementById('mB0'),b1=document.getElementById('mB1'),b2=document.getElementById('mB2');
+    let data=[],ols={b0:0,b1:0,b2:0};
+    function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+    function generate(){data=[];for(let i=0;i<55;i++){let x1=-3+6*Math.random(),x2=-3+6*Math.random(),y=1+.8*x1-.5*x2+randn();data.push({x1,x2,y});}computeOLS();draw();}
+    function inv3(a){let det=a[0]*(a[4]*a[8]-a[5]*a[7])-a[1]*(a[3]*a[8]-a[5]*a[6])+a[2]*(a[3]*a[7]-a[4]*a[6]);if(Math.abs(det)<1e-9)return null;return [(a[4]*a[8]-a[5]*a[7])/det,(a[2]*a[7]-a[1]*a[8])/det,(a[1]*a[5]-a[2]*a[4])/det,(a[5]*a[6]-a[3]*a[8])/det,(a[0]*a[8]-a[2]*a[6])/det,(a[2]*a[3]-a[0]*a[5])/det,(a[3]*a[7]-a[4]*a[6])/det,(a[1]*a[6]-a[0]*a[7])/det,(a[0]*a[4]-a[1]*a[3])/det];}
+    function computeOLS(){let A=[0,0,0,0,0,0,0,0,0],v=[0,0,0];data.forEach(d=>{let r=[1,d.x1,d.x2];for(let j=0;j<3;j++){v[j]+=r[j]*d.y;for(let k=0;k<3;k++)A[j*3+k]+=r[j]*r[k];}});let I=inv3(A);if(!I)return;ols={b0:I[0]*v[0]+I[1]*v[1]+I[2]*v[2],b1:I[3]*v[0]+I[4]*v[1]+I[5]*v[2],b2:I[6]*v[0]+I[7]*v[1]+I[8]*v[2]};}
+    function project(x1,x2,y){let x=450+(x1-x2)*42,y0=350-(x1+x2)*15-y*24;return{x,y:y0};}
+    function draw(){let W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbfcff';ctx.fillRect(0,0,W,H);let B0=Number(b0.value),B1=Number(b1.value),B2=Number(b2.value),rss=0;ctx.strokeStyle='#6d7892';ctx.lineWidth=1;for(let x=-3;x<=3;x+=1){let p=project(x,-3,B0+B1*x+B2*(-3)),q=project(x,3,B0+B1*x+B2*3);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}for(let z=-3;z<=3;z+=1){let p=project(-3,z,B0+B1*(-3)+B2*z),q=project(3,z,B0+B1*3+B2*z);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}data.forEach(d=>{let fit=B0+B1*d.x1+B2*d.x2,e=d.y-fit;rss+=e*e;let p=project(d.x1,d.x2,d.y);ctx.fillStyle='#003eba';ctx.beginPath();ctx.arc(p.x,p.y,4,0,2*Math.PI);ctx.fill();});ctx.fillStyle='#24304a';ctx.font='16px Arial';ctx.fillText('x1 →',710,390);ctx.fillText('x2 →',160,390);ctx.fillText('y ↑',455,60);document.getElementById('mB0v').value=B0.toFixed(2);document.getElementById('mB1v').value=B1.toFixed(2);document.getElementById('mB2v').value=B2.toFixed(2);document.getElementById('multipleRSS').textContent=rss.toFixed(2);document.getElementById('multipleOlsB1').textContent=ols.b1.toFixed(3);document.getElementById('multipleOlsB2').textContent=ols.b2.toFixed(3);}
+    [b0,b1,b2].forEach(e=>e.addEventListener('input',draw));
+    document.getElementById('multipleOLS').onclick=()=>{b0.value=ols.b0;b1.value=ols.b1;b2.value=ols.b2;draw();};
+    document.getElementById('multipleRegenerate').onclick=generate;generate();
+})();
+</script>
+</body>
+</html>

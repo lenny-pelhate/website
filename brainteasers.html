@@ -82,6 +82,71 @@
             border-top: 1px solid #d7e0e8;
             padding: 14px 16px 4px;
         }
+        .brainteaser-nav .combinatorics-section {
+            list-style: none;
+            margin-top: 16px;
+        }
+        .brainteaser-nav .combinatorics-section > b {
+            color: #191970;
+        }
+        .brainteaser-nav .combinatorics-section ul {
+            list-style: none;
+            padding-left: 12px;
+            margin: 6px 0 0;
+        }
+        .brainteaser-nav .combinatorics-section ul li {
+            margin: 4px 0;
+        }
+        .king-diagram {
+            display: grid;
+            grid-template-columns: repeat(8, 30px);
+            grid-template-rows: repeat(8, 30px);
+            width: max-content;
+            margin: 16px auto;
+            border: 2px solid #333;
+        }
+        .king-diagram span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #d4dbe3;
+            background: #ffffff;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .king-diagram span.green { background: #51b85a; }
+        .king-diagram span.red { background: #d64545; color: #fff; }
+        svg.zero-circle {
+            width: min(360px, 100%);
+            height: auto;
+            display: block;
+            margin: 14px auto;
+            background: #ffffff;
+            border: 1px solid #d7e0e8;
+            border-radius: 6px;
+        }
+        table.dice-grid {
+            width: auto;
+            margin: 14px auto;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        table.dice-grid th,
+        table.dice-grid td {
+            border: 1px solid #77828e;
+            padding: 7px 8px;
+            text-align: center;
+            background: #ffffff;
+        }
+        table.dice-grid .six,
+        table.dice-grid .six-row .six {
+            background: #f5c7c7;
+        }
+        table.dice-grid .both-six {
+            background: #d64545;
+            color: #ffffff;
+            font-weight: bold;
+        }
         svg.conditioning-triangle {
             width: min(360px, 100%);
             height: auto;
@@ -271,6 +336,61 @@
             <li><a href="#brainteaser-21">Range of common correlation</a></li>
             <li><a href="#brainteaser-22">Uniform regression after conditioning</a></li>
             <li><a href="#brainteaser-23">Two dice at least one six</a></li>
+            <li><a href="#brainteaser-24">Three ants on a triangle</a></li>
+            <li><a href="#brainteaser-25">Die after five coin flips</a></li>
+            <li><a href="#brainteaser-26">Marble swaps</a></li>
+            <li><a href="#brainteaser-27">1 to 100 number game</a></li>
+            <li><a href="#brainteaser-28">Grid infection</a></li>
+            <li><a href="#brainteaser-29">Digit sum of \(19^{100}\)</a></li>
+            <li><a href="#brainteaser-30">2 by 2 grid sum</a></li>
+            <li><a href="#brainteaser-31">Symmetric Latin matrix</a></li>
+            <li><a href="#brainteaser-32">Product of die counts</a></li>
+            <li><a href="#brainteaser-33" style="color: #d64545;">Frog cover time</a></li>
+            <li><a href="#brainteaser-34">Largest of five uniform points</a></li>
+            <li><a href="#brainteaser-35">Two counterclockwise arcs</a></li>
+            <li><a href="#brainteaser-36" style="color: #d64545;">Online rank guessing</a></li>
+            <li><a href="#brainteaser-37">Finding the lighter box</a></li>
+            <li><a href="#brainteaser-38">Game of removing stones</a></li>
+            <li><a href="#brainteaser-39">Make all zeros</a></li>
+            <li><a href="#brainteaser-40">Reaching zero</a></li>
+            <li><a href="#brainteaser-41">Returning to initial configuration</a></li>
+            <li><a href="#brainteaser-42">Same number of friends</a></li>
+            <li><a href="#brainteaser-43">Ant cover</a></li>
+            <li><a href="#brainteaser-44">Arrows on a grid</a></li>
+            <li><a href="#brainteaser-45">Domino filling</a></li>
+            <li><a href="#brainteaser-46">Board walk</a></li>
+            <li><a href="#brainteaser-47">Unequal neighbors</a></li>
+            <li><a href="#brainteaser-48">Determino fitting</a></li>
+            <li><a href="#brainteaser-49">Sum of first n natural numbers</a></li>
+            <li><a href="#brainteaser-50">Circular track gas cans</a></li>
+            <li><a href="#brainteaser-51">Plane regions</a></li>
+            <li><a href="#brainteaser-52">Split 1000 coins</a></li>
+            <li><a href="#brainteaser-53">Nearest-person shooting</a></li>
+            <li><a href="#brainteaser-54">Placing coins on a table</a></li>
+            <li><a href="#brainteaser-55">Five-digit palindromes</a></li>
+            <li><a href="#brainteaser-56">Median of subsets</a></li>
+            <li><a href="#brainteaser-57">Game of removing petals</a></li>
+            <li><a href="#brainteaser-58">Game of chords</a></li>
+            <li><a href="#brainteaser-59">Game of primes</a></li>
+            <li><a href="#brainteaser-60">Game of divisors II</a></li>
+            <li><a href="#brainteaser-61">Game of 300 marbles</a></li>
+            <li><a href="#brainteaser-62">Game of divisors II, 60</a></li>
+            <li><a href="#brainteaser-63">Game of three piles</a></li>
+            <li><a href="#brainteaser-64">Moving the piece</a></li>
+            <li><a href="#brainteaser-65" style="color: #d64545;">Game of moving king</a></li>
+            <li><a href="#brainteaser-66" style="color: #d64545;">Ant collision</a></li>
+            <li class="combinatorics-section">
+                <b>Combinatorics</b>
+                <ul>
+                    <li><a href="#combinatorics-multiplication">Multiplication Rule</a></li>
+                    <li><a href="#combinatorics-addition">Addition Rule</a></li>
+                    <li><a href="#combinatorics-linear-permutations">Linear Permutations</a></li>
+                    <li><a href="#combinatorics-circular-permutations">Circular Permutations</a></li>
+                    <li><a href="#combinatorics-combinations">Combinations</a></li>
+                    <li><a href="#combinatorics-identities">Combinatorial Identities</a></li>
+                    <li><a href="#combinatorics-binomial-theorem">Binomial Theorem</a></li>
+                </ul>
+            </li>
         </ol>
     </nav>
 
@@ -1807,6 +1927,1803 @@
             The correct conditioning event is only that at least one die is six, leaving 11 possible
             ordered outcomes.
         </p>
+        <p>
+            <strong>Second solution:</strong> Compute the probability of at least one six by
+            splitting it into three disjoint cases:
+        </p>
+        <ul>
+            <li>First die is six and second is not: \(\tfrac16\tfrac56\).</li>
+            <li>First die is not six and second is six: \(\tfrac56\tfrac16\).</li>
+            <li>Both dice are six: \(\tfrac16\tfrac16\).</li>
+        </ul>
+        <p>
+            Therefore,
+            \[
+            \mathbb P(A)
+            =
+            \frac16\frac56
+            +
+            \frac56\frac16
+            +
+            \frac16\frac16
+            =
+            \frac{11}{36}.
+            \]
+            Since \(B\subset A\),
+            \[
+            \mathbb P(B\mid A)
+            =
+            \frac{\mathbb P(B)}{\mathbb P(A)}
+            =
+            \frac{1/36}{11/36}
+            =
+            \boxed{\frac1{11}}.
+            \]
+        </p>
+        <p>
+            <strong>Third solution: grid/counting table.</strong> Rows are the outcome of the first
+            die and columns are the outcome of the second die. The red row and red column correspond
+            to a six.
+        </p>
+        <table class="dice-grid">
+            <thead>
+                <tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th class="six">6</th></tr>
+            </thead>
+            <tbody>
+                <tr><th>1</th><td>(1,1)</td><td>(1,2)</td><td>(1,3)</td><td>(1,4)</td><td>(1,5)</td><td class="six">(1,6)</td></tr>
+                <tr><th>2</th><td>(2,1)</td><td>(2,2)</td><td>(2,3)</td><td>(2,4)</td><td>(2,5)</td><td class="six">(2,6)</td></tr>
+                <tr><th>3</th><td>(3,1)</td><td>(3,2)</td><td>(3,3)</td><td>(3,4)</td><td>(3,5)</td><td class="six">(3,6)</td></tr>
+                <tr><th>4</th><td>(4,1)</td><td>(4,2)</td><td>(4,3)</td><td>(4,4)</td><td>(4,5)</td><td class="six">(4,6)</td></tr>
+                <tr><th>5</th><td>(5,1)</td><td>(5,2)</td><td>(5,3)</td><td>(5,4)</td><td>(5,5)</td><td class="six">(5,6)</td></tr>
+                <tr class="six-row"><th class="six">6</th><td class="six">(6,1)</td><td class="six">(6,2)</td><td class="six">(6,3)</td><td class="six">(6,4)</td><td class="six">(6,5)</td><td class="both-six">(6,6)</td></tr>
+            </tbody>
+        </table>
+        <p>
+            The red row has \(6\) outcomes where the first die is six. The red column has \(6\)
+            outcomes where the second die is six. The cell \((6,6)\) appears in both, so it is
+            double-counted:
+            \[
+            6+6-1=11
+            \]
+            outcomes contain at least one six.
+        </p>
+        <p>
+            Only the \((6,6)\) cell belongs to both the row and column, and it is the only outcome
+            where both dice are six. Therefore,
+            \[
+            \mathbb P(B\mid A)
+            =
+            \frac{1}{11}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-24">
+        <h2>24. Three ants on an equilateral triangle</h2>
+        <p>
+            <strong>Question:</strong> Three ants are positioned at the three vertices of an
+            equilateral triangle. Each ant independently chooses one of the two adjacent vertices
+            with equal probability and moves there. What is the probability that at least two ants
+            end up at the same vertex?
+        </p>
+        <p>
+            <strong>Solution:</strong> Label the vertices \(A,B,C\). For each ant, the two possible
+            moves can be called clockwise and counterclockwise. Thus, the three ants have
+            \[
+            2^3=8
+            \]
+            equally likely direction patterns.
+        </p>
+        <p>
+            If all three ants move clockwise, they move
+            \[
+            A\to B,\quad B\to C,\quad C\to A,
+            \]
+            so they still occupy three different vertices. If all three move counterclockwise,
+            \[
+            A\to C,\quad B\to A,\quad C\to B,
+            \]
+            and again they occupy three different vertices.
+        </p>
+        <p>
+            Every other direction pattern contains both clockwise and counterclockwise moves.
+            In a triangle, a mixed pattern makes at least two ants move to the same target vertex.
+            There are
+            \[
+            8-2=6
+            \]
+            mixed patterns.
+        </p>
+        <p>
+            Therefore,
+            \[
+            \mathbb P(\text{at least two ants collide})
+            =
+            \frac68
+            =
+            \boxed{\frac34}.
+            \]
+        </p>
+        <p>
+            The complement is that all three ants move in the same direction, which has probability
+            \(2/8=1/4\). Hence, collision has probability \(1-1/4=3/4\).
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-25">
+        <h2>25. Die after five coin flips</h2>
+        <p>
+            <strong>Question:</strong> We begin with a fair die showing one. Every minute, we flip
+            a fair coin. If it lands heads, we leave the die as it is. If it lands tails, we roll the
+            die. After five coin tosses, what is the probability that the die is still showing one?
+        </p>
+        <p>
+            <strong>Solution:</strong> Suppose we get no tails in the five coin tosses. This has
+            probability
+            \[
+            \left(\frac12\right)^5=\frac1{32}.
+            \]
+            In this case, we never roll the die, so it remains showing one with probability one.
+        </p>
+        <p>
+            If we get at least one tail, the probability is
+            \[
+            1-\frac1{32}=\frac{31}{32}.
+            \]
+            In this case, the die is rolled at least once. The final face is therefore equally likely
+            to be any number from one through six, so the probability it is one is \(1/6\).
+        </p>
+        <p>
+            By the law of total probability,
+            \[
+            \mathbb P(\text{final die is 1})
+            =
+            \frac1{32}(1)
+            +
+            \frac{31}{32}\frac16
+            =
+            \frac1{32}+\frac{31}{192}
+            =
+            \boxed{\frac{37}{192}}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-26">
+        <h2>26. Marbles swapped at random</h2>
+        <p>
+            <strong>Question:</strong> We have three marbles colored green, red, and green placed in
+            that order in a row. In one move, two marbles are randomly selected and their positions
+            are swapped. For example, in the first move, we can select two marbles and swap their
+            positions. Then, in the second move, we could select those same two marbles and again
+            swap their positions. This process continues for all subsequent moves. Initially, the
+            order is green, red, green. What is the probability that after 2025 moves the marbles
+            remain in the original order?
+        </p>
+        <p>
+            <strong>Solution:</strong> The green marbles are indistinguishable. The three possible
+            states are
+            \[
+            GRG,\quad RGG,\quad GGR.
+            \]
+            From any state, choosing any of the three pairs is equally likely. A swap from one
+            state reaches all three states with probability \(1/3\):
+            \[
+            P=
+            \begin{pmatrix}
+            1/3&amp;1/3&amp;1/3\\
+            1/3&amp;1/3&amp;1/3\\
+            1/3&amp;1/3&amp;1/3
+            \end{pmatrix}.
+            \]
+            After one move, the distribution is uniform. It remains uniform after every subsequent
+            move. Therefore,
+            \[
+            \boxed{\frac13}.
+            \]
+            If the two green marbles were distinguishable, the original labeled order after 2025
+            odd swaps would have probability zero.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-27">
+        <h2>27. 1 to 100 number game</h2>
+        <p>
+            <strong>Question:</strong> The numbers 1 through 100 are written on a board. Alice and
+            Bob play a game using these numbers, taking turns alternately. On each turn, a player
+            fills an empty space between two numbers with a plus, minus, or multiplication symbol.
+            Alice wins if the final result is odd, and Bob wins otherwise. If Alice goes first, who
+            has a winning strategy under optimal play?
+        </p>
+        <p>
+            <strong>Solution:</strong> Alice has a winning strategy. On her first move, she fills
+            the gap between 1 and 2 with a plus sign.
+        </p>
+        <p>
+            Consider the block beginning with 2 and ending with 100:
+            \[
+            2\ \square\ 3\ \square\ 4\ \square\ 5\ \square\cdots\square\ 100.
+            \]
+            The odd numbers in this block are \(3,5,7,\ldots,99\). Each odd number has a gap on
+            both sides.
+        </p>
+        <p>
+            Whenever Bob places a symbol on one side of an odd number, Alice places a multiplication
+            symbol on the other side of that odd number. This response is always available because
+            Bob has just filled one of the two gaps around that odd number. Thus, every odd number
+            except 1 has a multiplication symbol on at least one side.
+        </p>
+        <p>
+            A multiplication symbol on one side of an odd number makes that odd number part of an
+            even product, regardless of the symbol on the other side. Therefore, the expression in
+            the block from 2 to 100 is even.
+        </p>
+        <p>
+            The gap between 1 and 2 is a plus, so the full expression has the form
+            \[
+            1+\text{(even block)}.
+            \]
+            Hence, the full expression is odd and Alice wins.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-28">
+        <h2>28. Grid infection</h2>
+        <p>
+            <strong>Question:</strong> We have an \(n\times n\) grid, and some cells are infected.
+            Two cells are adjacent only if they share a side; diagonally connected cells are not
+            adjacent. In each step, all cells with at least two adjacent infected cells become
+            infected. Is it possible to eventually infect the entire board if we start with fewer
+            than \(n\) initially infected squares? If not, prove it. If yes, provide an example
+            configuration.
+        </p>
+        <p>
+            <strong>Solution:</strong> Let \(S\) be the infected set. Consider the perimeter
+            \(\partial S\), the number of edges between infected and uninfected cells. Initially,
+            if \(k&lt;n\) cells are infected, then
+            \[
+            |\partial S|\leq4k&lt;4n.
+            \]
+            A newly infected cell with at least two infected neighbors cannot increase the perimeter:
+            it removes at least two boundary edges and adds at most two. With three or four infected
+            neighbors, the perimeter decreases. Therefore, the perimeter is non-increasing.
+        </p>
+        <p>
+            The full \(n\times n\) board has perimeter \(4n\). If the board became fully infected,
+            the perimeter would have to rise from less than \(4n\) to \(4n\), impossible. Hence,
+            fewer than \(n\) initially infected cells cannot infect the whole board.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-29">
+        <h2>29. Digit sum of \(19^{100}\)</h2>
+        <p>
+            <strong>Question:</strong> We begin with the number \(19^{100}\). Then we add all its
+            digits to obtain a new number, which we call \(X_1\). Next, we add the digits of \(X_1\)
+            to get another number, and we continue this process until we are left with a single
+            digit. Determine that final digit.
+        </p>
+        <p>
+            <strong>Solution:</strong> The sum of a number’s digits is invariant modulo 9. If
+            \(N=\sum_{k=0}^{m}d_k10^k\), then
+            \[
+            10^k\equiv1^k\equiv1\pmod9,
+            \]
+            so
+            \[
+            N
+            =
+            \sum_{k=0}^{m}d_k10^k
+            \equiv
+            \sum_{k=0}^{m}d_k
+            \pmod9.
+            \]
+            Therefore, every digit-sum step preserves the residue modulo 9, and we only need to
+            compute \(19^{100}\pmod9\).
+        </p>
+        <p>
+            Write
+            \[
+            19^{100}=(18+1)^{100}.
+            \]
+            Apply the binomial expansion:
+            \[
+            (18+1)^{100}
+            =
+            \sum_{k=0}^{100}\binom{100}{k}18^k.
+            \]
+            Every term with \(k\geq1\) contains a factor \(18\), hence is divisible by 9. The
+            \(k=0\) term is \(1\). Therefore,
+            \[
+            19^{100}\equiv1\pmod9.
+            \]
+            Repeated digit sums preserve the residue modulo 9, so the final single digit is
+            \[
+            \boxed{1}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-30">
+        <h2>30. 2 by 2 grid sum</h2>
+        <p>
+            <strong>Question:</strong> We have an \(n\times n\) square grid. We fill each cell with
+            either 0 or 1 so that the sum of the numbers in every contiguous \(2\times2\) subgrid
+            is 2. For example, in a \(4\times4\) grid, each such subgrid must have sum two. How many
+            ways can the \(n\times n\) grid be filled?
+        </p>
+        <p>
+            <strong>Solution:</strong> For any adjacent row pair, let \(p_j=r_j+s_j\), the sum of
+            the two entries in column \(j\). Every contiguous \(2\times2\) block has sum two, so
+            \[
+            p_j+p_{j+1}=2
+            \]
+            for every adjacent column pair. Hence \(p_j\) is either all \(1\), or alternates \(0,2\).
+        </p>
+        <p>
+            If \(p_j=1\) for every column, the next row is the complement of the current row.
+            If \(p_j\) alternates \(0,2\), the next row equals the current row and the current row
+            itself must alternate \(0,1\).
+        </p>
+        <p>
+            There are \(2^n\) possible first rows. Nonalternating rows have only one continuation:
+            their complement. Alternating rows have two continuations: themselves or their
+            complement. Thus, the number of row sequences of length \(n\) is
+            \[
+            (2^n-2)+2^n
+            =
+            2^{n+1}-2.
+            \]
+            Therefore,
+            \[
+            \boxed{2^{n+1}-2}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-31">
+        <h2>31. Symmetric Latin matrix</h2>
+        <p>
+            <strong>Question:</strong> We have a \(7\times7\) matrix where each entry is a number
+            from 1 through 7. Each column contains each number from 1 through 7 exactly once. Let
+            \(A_{ij}\) be the entry in the \(i\)-th row and \(j\)-th column. We require
+            \(A_{ij}=A_{ji}\) for all \(i,j\) from 1 through 7. The entries on the main diagonal
+            form the diagonal of the matrix. What is the probability that each number from 1 through
+            7 appears exactly once on the main diagonal?
+        </p>
+        <p>
+            <strong>Solution:</strong> Fix a number \(k\). Because every column contains each number
+            exactly once, \(k\) appears exactly seven times in the matrix.
+        </p>
+        <p>
+            Off-diagonal occurrences occur in symmetric pairs because \(A_{ij}=A_{ji}\). Therefore,
+            the number of off-diagonal occurrences of \(k\) is even. Since the total number of
+            occurrences is seven, the number of occurrences on the main diagonal is odd.
+        </p>
+        <p>
+            This holds for every \(k=1,\ldots,7\). Each number appears an odd positive number of
+            times on the diagonal. The diagonal has seven entries, and seven numbers each need at
+            least one occurrence:
+            \[
+            7\cdot1=7.
+            \]
+            Hence, every number appears exactly once. The required probability is
+            \[
+            \boxed{1}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-32">
+        <h2>32. Product of die counts</h2>
+        <p>
+            <strong>Question:</strong> We roll a fair six-sided die 10 times. Let \(N_i\) denote
+            the number of times side \(i\) appears. Compute
+            \[
+            \mathbb E[N_1N_2N_3N_4N_5N_6].
+            \]
+        </p>
+        <p>
+            <strong>Solution:</strong> For each roll \(j\), define indicators \(A_{j,i}\) equal to
+            one if roll \(j\) shows side \(i\), and zero otherwise. Then
+            \[
+            N_i=\sum_{j=1}^{10}A_{j,i}.
+            \]
+            Expanding the product gives terms indexed by six rolls. Any term with two equal
+            subscripts is zero, since one roll cannot show two different sides.
+        </p>
+        <p>
+            The number of good terms is the number of ordered selections of six distinct rolls:
+            \[
+            P(10,6)=10\cdot9\cdot8\cdot7\cdot6\cdot5.
+            \]
+            For a good term, the six indicator variables are independent and each has expectation
+            \(1/6\). Therefore,
+            \[
+            \mathbb E[N_1N_2N_3N_4N_5N_6]
+            =
+            P(10,6)\left(\frac16\right)^6
+            =
+            \frac{175}{54}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-33">
+        <h2>33. Frog cover time on a circle</h2>
+        <p>
+            <strong>Question:</strong> Ten points are marked on a circle. A frog starts at one of
+            these points. Each second, it jumps randomly to one of the two adjacent points,
+            clockwise or counterclockwise with equal probability. What is the expected time for the
+            frog to visit all 10 points?
+        </p>
+        <p>
+            <strong>Solution:</strong> At every time, the set of points already visited by the frog
+            is a contiguous interval on the cycle. The frog starts at one point, so initially the
+            visited interval contains \(k=1\) point.
+        </p>
+        <p>
+            Suppose the visited interval currently contains \(k\) points. Because the frog is at
+            one boundary of the visited interval, the next new point can be discovered only when the
+            frog reaches the other boundary and then jumps outward. The two unvisited directions
+            are the left and right endpoints of the interval.
+        </p>
+        <p>
+            The expected time to move from one boundary of a length-\(k\) interval to the opposite
+            boundary is \(k\) steps. Once the frog reaches the opposite boundary, the next jump
+            outward discovers a new point with probability \(1/2\), while the other direction
+            remains inside the visited interval. Thus, the expected time to expand from \(k\) to
+            \(k+1\) visited points is \(k\).
+        </p>
+        <p>
+            The last expansion is slightly different because the cycle closes. When \(k=n-1\)
+            points are visited, exactly one point remains unvisited. The frog is at one of the two
+            boundaries of the visited interval. The expected time to reach the other boundary and
+            jump into the remaining point is \(n-1\). Therefore, the expansion time from
+            \(k=n-1\) to \(n\) is \(n-1\), consistent with the general formula.
+        </p>
+        <p>
+            Hence, for a cycle \(C_n\),
+            \[
+            \mathbb E[T_{\rm cover}]
+            =
+            1+2+\cdots+(n-1)
+            =
+            \frac{n(n-1)}2.
+            \]
+            The result follows by summing the expected expansion times. For \(n=10\),
+            \[
+            \boxed{45}
+            \]
+            seconds.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-34">
+        <h2>34. Largest of five uniform points</h2>
+        <p>
+            <strong>Question:</strong> Five points are chosen independently and uniformly at random
+            from the interval \([0,5]\). What is the probability that the largest of the five points
+            lies in \([3,4]\)?
+        </p>
+        <p>
+            <strong>Solution:</strong> Let \(M=\max(X_1,\ldots,X_5)\). For a uniform sample on
+            \([0,5]\), the cumulative distribution of \(M\) is
+            \[
+            \mathbb P(M\leq x)
+            =
+            \left(\frac{x}{5}\right)^5,
+            \qquad 0\leq x\leq5.
+            \]
+            This is because every point must be at most \(x\).
+        </p>
+        <p>
+            Therefore,
+            \[
+            \mathbb P(3\leq M\leq4)
+            =
+            \mathbb P(M\leq4)-\mathbb P(M&lt;3)
+            =
+            \left(\frac45\right)^5-\left(\frac35\right)^5.
+            \]
+            Hence,
+            \[
+            \boxed{\left(\frac45\right)^5-\left(\frac35\right)^5
+            =
+            \frac{1024-243}{3125}
+            =
+            \frac{781}{3125}}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-35">
+        <h2>35. Two counterclockwise arcs on a circle</h2>
+        <p>
+            <strong>Question:</strong> On a circle, we mark a point \(P_1\). Then we mark a second
+            point \(P_2\) and draw the counterclockwise arc from \(P_1\) to \(P_2\). Next, we mark
+            points \(P_3\) and \(P_4\), and draw the counterclockwise arc from \(P_3\) to \(P_4\).
+            What is the probability that the two arcs do not intersect?
+        </p>
+        <svg class="arc-example" viewBox="0 0 420 420" role="img" aria-label="Circle with two disjoint counterclockwise arcs">
+            <circle cx="210" cy="210" r="155" fill="#ffffff" stroke="#333" stroke-width="2"/>
+            <path d="M 355.6 157 A 155 155 0 0 0 236.9 57.3" fill="none" stroke="#d64545" stroke-width="5"/>
+            <path d="M 57.3 236.9 A 155 155 0 0 0 157 355.6" fill="none" stroke="#23823f" stroke-width="5"/>
+            <g fill="#333" font-size="14" font-weight="bold">
+                <circle cx="355.6" cy="157" r="5" fill="#d64545"/>
+                <text x="365" y="147">P1</text>
+                <circle cx="236.9" cy="57.3" r="5" fill="#d64545"/>
+                <text x="247" y="52">P2</text>
+                <circle cx="57.3" cy="236.9" r="5" fill="#23823f"/>
+                <text x="42" y="226">P3</text>
+                <circle cx="157" cy="355.6" r="5" fill="#23823f"/>
+                <text x="167" y="370">P4</text>
+            </g>
+            <text x="210" y="410" text-anchor="middle" fill="#555" font-size="13">
+                Illustrative example: red and green arcs are disjoint
+            </text>
+        </svg>
+        <p>
+            <strong>Solution:</strong> The four random points are distinct with probability one.
+            Their endpoint labels are \(P_1,P_2,P_3,P_4\). For a fixed circular order of the four
+            points, the two directed arcs are determined.
+        </p>
+        <p>
+            The four labels have \(4!=24\) equally likely circular endpoint orders. The two arcs are
+            disjoint exactly when the labels occur in cyclic order
+            \[
+            P_1,P_2,P_3,P_4
+            \]
+            or one of its three cyclic shifts:
+            \[
+            P_2,P_3,P_4,P_1,\quad
+            P_3,P_4,P_1,P_2,\quad
+            P_4,P_1,P_2,P_3.
+            \]
+            These are \(4\) of the \(24\) orders.
+        </p>
+        <p>
+            Therefore,
+            \[
+            \mathbb P(\text{arcs do not intersect})
+            =
+            \frac4{24}
+            =
+            \boxed{\frac16}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-36">
+        <h2>36. Online rank guessing</h2>
+        <p>
+            <strong>Question:</strong> \(N\) points are selected independently and uniformly at random
+            from the interval \([0,1]\). Initially, these points are hidden. They are revealed one at
+            a time in the order drawn. Immediately after each reveal, you must guess the final rank
+            of that revealed number among the \(N\) numbers. Find a strategy that maximizes the
+            winning probability and calculate this probability for \(N=4\).
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-37">
+        <h2>37. Finding the lighter box</h2>
+        <p>
+            <strong>Question:</strong> You have 10 boxes, each containing 100 coins. Nine boxes
+            contain coins weighing 10 grams each, while one box contains coins weighing 9 grams each.
+            How can you identify the box with the 9-gram coins using only one weighing? The scale
+            gives the total weight of the items placed on it.
+        </p>
+        <p>
+            <strong>Solution:</strong> Number the boxes \(1,\ldots,10\). From box \(k\), take exactly
+            \(k\) coins and place all 55 selected coins on the scale.
+        </p>
+        <p>
+            If every box had 10-gram coins, the total weight would be
+            \[
+            10(1+2+\cdots+10)
+            =
+            10\cdot55
+            =
+            550\text{ grams}.
+            \]
+            If box \(k\) contains 9-gram coins, each of the \(k\) selected coins from that box is
+            one gram lighter than expected. Therefore, the observed weight is
+            \[
+            550-k\text{ grams}.
+            \]
+            Reading the observed weight \(W\), identify the lighter box by
+            \[
+            k=550-W.
+            \]
+        </p>
+        <p>
+            For example, with only two boxes, take 1 coin from the first box and 2 coins from the
+            second. The expected weight is \(30\) grams. If the first box is the 9-gram box, the
+            observed weight is \(29\) grams. If the second box is the 9-gram box, the observed weight
+            is \(28\) grams. The observed deficit identifies the lighter box.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-38">
+        <h2>38. Game of removing stones</h2>
+        <p>
+            <strong>Question:</strong> Alice and Bob play a game with two piles of stones. The first
+            pile contains 1933 stones, while the second pile contains 3800 stones. On each turn, a
+            player can choose a pile and remove some, at least one, stones from the pile. The game
+            ends when the last stone is removed, and the player to do so wins. If Alice goes first,
+            which player has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> Consider the special case where both piles have an equal number
+            of stones. The second player has a winning strategy: after every first-player move,
+            remove the same number of stones from the other pile. This mirrors the first player's
+            move and guarantees that the second player removes the last stone.
+        </p>
+        <p>
+            In the original game, Alice can remove stones from the larger pile to make both piles
+            equal:
+            \[
+            3800-1933=1867.
+            \]
+            Alice removes 1867 stones from the 3800-pile, leaving
+            \[
+            1933,\ 1933.
+            \]
+            Now Alice has created the equal-pile position for Bob. Bob is the first player in the
+            equal-pile position, so Alice can mirror Bob's moves and win.
+        </p>
+        <p>
+            Therefore,
+            \[
+            \boxed{\text{Alice has a winning strategy}}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-39">
+        <h2>39. Make all zeros</h2>
+        <p>
+            <strong>Question:</strong> Consider a circle marked with six numbers arranged clockwise:
+            \(1,0,1,0,0,0\). In one operation, you can select any two neighboring numbers and
+            increase each by 1. Can you make all six numbers equal to zero using this operation
+            any number of times?
+        </p>
+        <svg class="zero-circle" viewBox="0 0 360 360" role="img" aria-label="Circle with numbers 1,0,1,0,0,0 clockwise">
+            <circle cx="180" cy="180" r="125" fill="#ffffff" stroke="#333" stroke-width="2"/>
+            <g fill="#d64545" font-size="20" font-weight="bold" text-anchor="middle">
+                <circle cx="180" cy="55" r="7" fill="#d64545"/>
+                <text x="180" y="42">1</text>
+                <circle cx="288" cy="117" r="7" fill="#d64545"/>
+                <text x="307" y="122">0</text>
+                <circle cx="288" cy="243" r="7" fill="#d64545"/>
+                <text x="307" y="248">1</text>
+                <circle cx="180" cy="305" r="7" fill="#d64545"/>
+                <text x="180" y="328">0</text>
+                <circle cx="72" cy="243" r="7" fill="#d64545"/>
+                <text x="53" y="248">0</text>
+                <circle cx="72" cy="117" r="7" fill="#d64545"/>
+                <text x="53" y="122">0</text>
+            </g>
+        </svg>
+        <p>
+            <strong>Solution:</strong> Label the numbers clockwise as
+            \(a,b,c,d,e,f\). Consider the alternating sum
+            \[
+            Q=a-b+c-d+e-f.
+            \]
+        </p>
+        <p>
+            If we increase two neighboring numbers by one, \(Q\) does not change. For example,
+            increasing \(a,b\) gives
+            \[
+            (a+1)-(b+1)+c-d+e-f=Q.
+            \]
+            Increasing \(b,c\) gives
+            \[
+            a-(b+1)+(c+1)-d+e-f=Q.
+            \]
+            The same holds for every adjacent pair because the two neighboring positions have
+            opposite signs in \(Q\).
+        </p>
+        <p>
+            Initially,
+            \[
+            Q=1-0+1-0+0-0=2.
+            \]
+            If all six numbers became zero, then
+            \[
+            Q=0-0+0-0+0-0=0.
+            \]
+            Since the operation leaves \(Q\) invariant, it cannot change from \(2\) to \(0\).
+            Therefore, it is impossible to make all six numbers zero.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-40">
+        <h2>40. Reaching zero</h2>
+        <p>
+            <strong>Question:</strong> You have the numbers \(1,2,\ldots,50\) written on a board.
+            In each operation, you may erase two numbers \(a,b\) and replace them with
+            \(\lvert a-b\rvert\). Is it possible to perform a sequence of such operations so that
+            only the number zero remains on the board?
+        </p>
+        <p>
+            <strong>Solution:</strong> Consider the sum of all numbers on the board:
+            \[
+            S=1+2+\cdots+50
+            =
+            \frac{50\cdot51}{2}
+            =
+            1275.
+            \]
+            After one operation, the sum changes by
+            \[
+            |a-b|-a-b
+            =
+            -2\min(a,b),
+            \]
+            which is an even number. Therefore, the sum of all numbers on the board always remains
+            odd.
+        </p>
+        <p>
+            If the final number were zero, the sum would be zero, which is even. This is impossible,
+            since the sum started odd and can change only by an even amount.
+        </p>
+        <p>
+            Therefore,
+            \[
+            \boxed{\text{No, it is impossible to leave only zero}}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-41">
+        <h2>41. Returning to the initial configuration</h2>
+        <p>
+            <strong>Question:</strong> Some finite stones are placed on an infinite line of boxes,
+            with each box containing zero or more stones. If a box contains at least two stones,
+            you can pick up two stones and move one to the box immediately before it and the other
+            to the box immediately after it. Is it possible to return to the initial configuration
+            after a finite number of nonzero operations?
+        </p>
+        <p>
+            <strong>Solution:</strong> Label the boxes with consecutive integers. Label a box with
+            \(0\) as \(b_0=0\), the boxes to the right with \(1,2,3,\ldots\), and the boxes to the
+            left with \(-1,-2,-3,\ldots\). Let \(b_i\) be the number of stones in box \(i\).
+        </p>
+        <p>
+            Consider
+            \[
+            Q=\sum_i i^2b_i.
+            \]
+            If we take two stones from box \(n\) and place one in box \(n-1\) and one in box
+            \(n+1\), the change is
+            \[
+            \Delta Q
+            =
+            -2n^2+(n-1)^2+(n+1)^2
+            =
+            2.
+            \]
+            Therefore, every operation increases \(Q\) by exactly 2.
+        </p>
+        <p>
+            Since every operation is nonzero and increases \(Q\), \(Q\) can never return to its
+            initial value after a finite number of operations. Hence, the initial configuration
+            cannot be reached again.
+        </p>
+        <p>
+            The answer is
+            \[
+            \boxed{\text{No}}.
+            \]
+        </p>
+        <p>
+            <strong>Monovariant:</strong> A monovariant is a quantity associated with the state
+            that changes in a predictable one-way direction under every allowed operation. It does
+            not need to be a number that is always increasing; it can also be a quantity that is
+            always decreasing or that changes by a fixed amount in one direction.
+        </p>
+        <p>
+            Here,
+            \[
+            Q=\sum_i i^2b_i
+            \]
+            is a monovariant. Every nonzero operation increases \(Q\) by exactly 2. Therefore,
+            after \(m\) operations,
+            \[
+            Q_m=Q_0+2m.
+            \]
+            If the configuration returned to its initial state after \(m&gt;0\) operations, then
+            \(Q_m=Q_0\), but this would require \(2m=0\), impossible. This is the precise reason
+            the monovariant proves that returning to the initial configuration is impossible.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-42">
+        <h2>42. Same number of friends</h2>
+        <p>
+            <strong>Question:</strong> Consider a room with \(n\) people. Prove that at least two
+            people in the room have the same number of friends. Assume friendship is symmetric:
+            if person \(A\) is a friend of person \(B\), then person \(B\) is also a friend of
+            person \(A\). Additionally, a person cannot be friends with themselves.
+        </p>
+        <p>
+            <strong>Solution:</strong> A person can have between \(0\) and \(n-1\) friends. Thus,
+            the possible friend counts are \(0,1,\ldots,n-1\). These are \(n\) possible values,
+            and there are \(n\) people.
+        </p>
+        <p>
+            A person with \(0\) friends and a person with \(n-1\) friends cannot coexist. If person
+            \(A\) has \(0\) friends, no one is friends with \(A\). But if person \(B\) has \(n-1\)
+            friends, \(B\) must be friends with everyone, including \(A\). This is a contradiction.
+        </p>
+        <p>
+            Therefore, only \(n-1\) friend counts can actually occur. With \(n\) people and only
+            \(n-1\) possible counts, at least two people must have the same friend count.
+        </p>
+        <p>
+            <strong>Pigeonhole principle:</strong> If \(m\) objects are placed into \(k\) boxes
+            and \(m&gt;k\), at least one box contains two objects. Here, people are the objects and
+            friend counts are the boxes. Since \(n&gt;n-1\), at least two people share a friend count.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-43">
+        <h2>43. Ant cover</h2>
+        <p>
+            <strong>Question:</strong> There are 51 ants on a square table of side length 1.
+            Prove that a square card of side length \(1/5\) can always be placed on the table so
+            that it covers at least 3 ants.
+        </p>
+        <p>
+            <strong>Solution:</strong> Divide the original square into 25 smaller squares, each
+            with side length \(1/5\). The 51 ants are placed into these 25 boxes. By the generalized
+            pigeonhole principle,
+            \[
+            \left\lceil\frac{51}{25}\right\rceil=3.
+            \]
+            Hence, at least one small square contains at least 3 ants. A card of side \(1/5\) placed
+            exactly over that small square covers at least 3 ants.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-44">
+        <h2>44. Arrows on a grid</h2>
+        <p>
+            <strong>Question:</strong> A \(100\times100\) board is divided into unit squares.
+            In every square, there is an arrow pointing up, down, left, or right. The board is
+            surrounded by a wall except for the right side of the top-right corner square. An insect
+            is placed in one square. Each move, it moves one unit in the direction of the arrow in
+            its square. When it moves, the arrow in its square rotates 90 degrees clockwise. The
+            insect does not move if the arrow points into the wall. Is it possible that the insect
+            never leaves the board?
+        </p>
+        <p>
+            <strong>Solution:</strong> Suppose the insect remains trapped. It makes infinitely many
+            moves on the finite board, so by the infinite pigeonhole principle one square is visited
+            infinitely many times.
+        </p>
+        <p>
+            Whenever the insect visits a square, the arrow in that square rotates 90 degrees
+            clockwise. Since the insect visits the square infinitely many times, the arrow in that
+            square cycles through all four directions. Eventually, the arrow points to the right.
+        </p>
+        <p>
+            The only exit is through the right side of the top-right corner square. Therefore,
+            eventually the insect will leave the board. It is impossible for it to remain trapped
+            forever.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-45">
+        <h2>45. Domino filling</h2>
+        <p>
+            <strong>Question:</strong> An \(8\times8\) board has two diagonally opposite
+            \(1\times1\) corners removed. Can the remaining 62 squares be covered by 31 dominoes?
+        </p>
+        <p>
+            <strong>Solution:</strong> Color the board in a checkerboard pattern. The \(8\times8\)
+            board has 32 black and 32 white squares. The two diagonally opposite corners have the
+            same color, so removing them leaves 30 squares of that color and 32 squares of the other.
+        </p>
+        <p>
+            Every domino covers one black and one white square. Therefore, a complete domino
+            covering would require equal numbers of black and white squares. Since the remaining
+            board has 30 of one color and 32 of the other, covering is impossible.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-46">
+        <h2>46. Board walk</h2>
+        <p>
+            <strong>Question:</strong> Is it possible to walk on an \(8\times8\) board, visiting
+            each square exactly once, and start and end in opposite corners?
+        </p>
+        <p>
+            <strong>Solution:</strong> Color the board in a checkerboard pattern. Every move from
+            one square to a side-adjacent square switches color.
+        </p>
+        <p>
+            A Hamiltonian walk through all 64 squares has 63 moves. Starting in one color, after
+            63 switches the ending square has the opposite color. But opposite corners of an
+            \(8\times8\) board have the same color because their row-and-column difference is even.
+        </p>
+        <p>
+            Therefore, a walk that starts and ends in opposite corners cannot visit every square
+            exactly once.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-47">
+        <h2>47. Unequal neighbors</h2>
+        <p>
+            <strong>Question:</strong> An \(m\times n\) grid is filled with arbitrary integers.
+            Each cell can have its value increased by 1 at most once. Two cells are neighbors if
+            they share a side. Is it always possible to modify the grid so that no adjacent cells
+            have the same value?
+        </p>
+        <p>
+            <strong>Solution:</strong> Color the grid in a checkerboard pattern. For every black
+            cell, if its value is odd, increase it by 1; if it is even, leave it. For every white
+            cell, if its value is even, increase it by 1; if it is odd, leave it.
+        </p>
+        <p>
+            After this operation, every black cell is even and every white cell is odd. Each cell
+            was increased at most once. Adjacent cells have opposite colors, so adjacent cells have
+            opposite parity and therefore cannot be equal.
+        </p>
+        <p>
+            Thus, the modification is always possible.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-48">
+        <h2>48. Determino fitting</h2>
+        <p>
+            <strong>Question:</strong> Is it possible to cover a \(6\times6\) chessboard using
+            \(4\times1\) tiles?
+        </p>
+        <p>
+            <strong>Solution:</strong> Color the board with the repeating pattern
+            \[
+            \begin{matrix}
+            1&amp;2&amp;3&amp;4&amp;1&amp;2\\
+            2&amp;3&amp;4&amp;1&amp;2&amp;3\\
+            3&amp;4&amp;1&amp;2&amp;3&amp;4\\
+            4&amp;1&amp;2&amp;3&amp;4&amp;1\\
+            1&amp;2&amp;3&amp;4&amp;1&amp;2\\
+            2&amp;3&amp;4&amp;1&amp;2&amp;3
+            \end{matrix}.
+            \]
+            A \(4\times1\) tile, horizontal or vertical, covers one square of each color
+            \(1,2,3,4\).
+        </p>
+        <p>
+            In the \(6\times6\) pattern, color 2 appears 10 times and color 4 appears 8 times.
+            A full tiling would require every color to appear the same number of times because each
+            tile covers one of each color. The unequal counts \(10\) and \(8\) make a tiling impossible.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-49">
+        <h2>49. Sum of the first \(n\) natural numbers</h2>
+        <p>
+            <strong>Question:</strong> Prove that
+            \[
+            1+2+3+\cdots+n=\frac{n(n+1)}2
+            \]
+            for every natural number \(n\).
+        </p>
+        <p>
+            <strong>Solution:</strong> Let \(P(n)\) be the statement
+            \[
+            1+2+\cdots+n=\frac{n(n+1)}2.
+            \]
+        </p>
+        <p>
+            Base case: for \(n=1\),
+            \[
+            1=\frac{1(1+1)}2=1,
+            \]
+            so \(P(1)\) is true.
+        </p>
+        <p>
+            Inductive step: assume \(P(n)\) is true for some natural number \(n\). Then
+            \[
+            1+2+\cdots+n=\frac{n(n+1)}2.
+            \]
+            Add \(n+1\) to both sides:
+            \[
+            1+2+\cdots+n+(n+1)
+            =
+            \frac{n(n+1)}2+(n+1).
+            \]
+            Factor \(n+1\):
+            \[
+            \frac{n(n+1)}2+(n+1)
+            =
+            (n+1)\left(\frac n2+1\right)
+            =
+            \frac{(n+1)(n+2)}2.
+            \]
+            This is exactly \(P(n+1)\). Therefore, by mathematical induction, the formula holds
+            for every natural number \(n\).
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-50">
+        <h2>50. Circular track gas cans</h2>
+        <p>
+            <strong>Question:</strong> There are \(n\) cans of gas placed at random locations along
+            a circular track of circumference 1. The \(i\)-th can contains \(g_i\) units of gas, and
+            the distance from can \(i\) to the next can is \(x_i\). A car starts with no gas and can
+            collect a can when it reaches that location. Prove that there exists a starting position
+            on the track from which the car can complete the entire circle.
+        </p>
+        <p>
+            <strong>Solution:</strong> For \(n=1\), start at the only can. For \(n=2\), consider
+            the two cans and the two distances. If the car starts at one can, it can collect the
+            other can when the available gas is sufficient. The two cases are
+            \[
+            g_1\geq x_1,\qquad g_2\geq x_2,
+            \]
+            and at least one must hold because
+            \[
+            g_1+g_2=\sum_i x_i=1.
+            \]
+        </p>
+        <p>
+            For the general induction, suppose the statement holds for \(n\). Consider \(n+1\) cans.
+            If \(g_i\geq x_i\) for some \(i\), start at can \(i\). Otherwise,
+            \[
+            g_i&lt;x_i
+            \]
+            for every \(i\). Since
+            \[
+            \sum_i g_i=\sum_i x_i=1,
+            \]
+            this is impossible for all \(i\); therefore, at least one \(g_i\geq x_i\).
+        </p>
+        <p>
+            If \(g_i\geq x_i\), start at can \(i\), collect \(g_i\), travel to the next can, and
+            continue. The induction statement is then applied to the remaining \(n\) cans after
+            combining the adjacent gas and distance quantities. Thus, a starting position always
+            exists.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-51">
+        <h2>51. Coloring plane regions</h2>
+        <p>
+            <strong>Question:</strong> The plane is divided into regions by straight lines.
+            Prove that it is always possible to color the regions with two colors so that adjacent
+            regions are never the same color. Regions that share only a single point are not adjacent;
+            adjacency requires a common segment of nonzero length.
+        </p>
+        <p>
+            <strong>Solution:</strong> Induct on the number \(n\) of lines. With \(n=1\), the plane
+            has two regions, and they can be colored black and white.
+        </p>
+        <p>
+            Assume a valid two-coloring exists for \(n\) lines. Add the \((n+1)\)-st line. This line
+            divides the plane into two sides. Keep every existing region's color on one side, and
+            invert the colors of every existing region on the other side.
+        </p>
+        <p>
+            Any two regions that were adjacent before the new line still have opposite colors:
+            either both lie on the same side and keep their original colors, or both lie on the
+            inverted side and both colors are reversed. A region crossing the new line is split
+            into two regions whose colors are opposite because the inversion was applied to one side
+            only. Therefore, the new coloring is valid for \(n+1\) lines.
+        </p>
+        <p>
+            By induction, every arrangement of finitely many straight lines admits a valid
+            two-coloring.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-52">
+        <h2>52. Splitting 1000 coins into piles</h2>
+        <p>
+            <strong>Question:</strong> You have 1000 coins in one pile. In an operation, split one
+            pile of size \(n\) into piles of sizes \(x\) and \(y\), where \(x+y=n\), and add
+            \(xy\) to a running sum. Continue until every pile has size 1. What is the final sum?
+        </p>
+        <p>
+            <strong>Solution:</strong> Let \(f(n)\) be the final sum starting from a pile of size
+            \(n\). The base case is
+            \[
+            f(1)=0.
+            \]
+            If a pile of size \(n\) is split into \(x\) and \(n-x\), the running sum gains
+            \(x(n-x)\), and the remaining final sums are \(f(x)\) and \(f(n-x)\). Thus,
+            \[
+            f(n)=x(n-x)+f(x)+f(n-x).
+            \]
+        </p>
+        <p>
+            Claim:
+            \[
+            f(n)=\frac{n(n-1)}2.
+            \]
+            For \(n=1\), it holds. Assume the formula holds for all smaller positive integers.
+            Then
+            \[
+            f(n)
+            =
+            x(n-x)
+            +\frac{x(x-1)}2
+            +\frac{(n-x)(n-x-1)}2
+            =
+            \frac{n(n-1)}2.
+            \]
+            The result is independent of the split. Therefore,
+            \[
+            f(1000)=\frac{1000\cdot999}{2}=499500.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-53">
+        <h2>53. Nearest-person shooting</h2>
+        <p>
+            <strong>Question:</strong> An odd number \(n\) of people stand at distinct positions
+            in a large field. At a given instant, each person shoots the nearest other person.
+            Prove that at least one person is not shot.
+        </p>
+        <p>
+            <strong>Solution:</strong> For \(n=1\), the statement is immediate. For odd \(n\),
+            use induction on \(n\). Assume the result holds for odd \(n=k\), and consider \(k+2\)
+            people.
+        </p>
+        <p>
+            Choose the two people \(A,B\) whose mutual distance is smallest among all pairs.
+            Since \(A\) and \(B\) are the closest pair, \(A\)'s nearest person is \(B\) and
+            \(B\)'s nearest person is \(A\). Thus, \(A\) shoots \(B\) and \(B\) shoots \(A\).
+        </p>
+        <p>
+            Remove \(A,B\). The remaining \(k\) people still have the same shooting choices among
+            themselves, except that a removed person could have been a nearest person. If a
+            remaining person had \(A\) or \(B\) as its unique nearest person, then the closest-pair
+            property would be violated: \(A\) or \(B\) would be closer to that person than to each
+            other. Therefore, the remaining people's nearest choices are unchanged.
+        </p>
+        <p>
+            By induction, among the remaining \(k\) people at least one person is unshot. That
+            person is also unshot in the original \(k+2\) configuration because \(A,B\) shoot
+            each other and cannot shoot the remaining person.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-54">
+        <h2>54. Placing coins on a table</h2>
+        <p>
+            <strong>Question:</strong> Alice and Bob play a game on a rectangular table of arbitrary
+            width and length. Players take turns placing identical coins on the table. A coin must
+            not touch any already placed coin. The table starts empty and the last player to make
+            a valid move wins. If Alice goes first, which player has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> Alice places the first coin at the exact center of the table.
+            After that, whenever Bob places a coin, Alice places a coin at the point diametrically
+            opposite the table center.
+        </p>
+        <p>
+            The table is symmetric with respect to the center. If Bob's move is valid, its
+            center-symmetric move is also valid: any coin touching Bob's coin would correspond,
+            after a 180-degree rotation, to a coin touching Alice's previous or first coin.
+        </p>
+        <p>
+            Thus, Alice can always mirror Bob's move. Bob eventually has no valid move, and Alice
+            makes the last move. Alice has a winning strategy.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-55">
+        <h2>55. Sum of five-digit palindromes</h2>
+        <p>
+            <strong>Question:</strong> What is the sum of all five-digit palindromes?
+        </p>
+        <p>
+            <strong>Solution:</strong> A five-digit palindrome has form \(abcba\), with
+            \(a\in\{1,\ldots,9\}\) and \(b,c\in\{0,\ldots,9\}\). There are
+            \[
+            9\cdot10\cdot10=900
+            \]
+            such palindromes.
+        </p>
+        <p>
+            Pair the smallest palindrome with the largest:
+            \[
+            10001+99999=110000.
+            \]
+            In general, the \(k\)-th smallest palindrome and the \(k\)-th largest palindrome sum
+            to \(110000\).
+        </p>
+        <p>
+            Therefore,
+            \[
+            450\cdot110000=49,500,000.
+            \]
+            The required sum is
+            \[
+            \boxed{49,500,000}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-56">
+        <h2>56. Average median of subsets</h2>
+        <p>
+            <strong>Question:</strong> Let \(S=\{1,2,\ldots,100\}\). Consider every nonempty subset
+            \(B\subseteq S\), and note its median. What is the average of the medians over all
+            nonempty subsets?
+        </p>
+        <p>
+            <strong>Solution:</strong> For a subset \(B\), define its reflected subset
+            \[
+            B^\ast=\{101-b:b\in B\}.
+            \]
+            If the median of \(B\) is \(m\), then the median of \(B^\ast\) is \(101-m\).
+        </p>
+        <p>
+            The reflection is a bijection on the collection of nonempty subsets. Therefore, the
+            median values occur in pairs \(m,101-m\), and each pair has average
+            \[
+            \frac{m+(101-m)}2=\frac{101}2=50.5.
+            \]
+            Hence, the average median over all nonempty subsets is
+            \[
+            \boxed{50.5}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-57">
+        <h2>57. Game of removing petals</h2>
+        <p>
+            <strong>Question:</strong> A flower has 11 petals. Alice and Bob take turns removing
+            either one petal or two adjacent petals. The player who cannot move loses. If Alice goes
+            first, who has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> Bob has a winning strategy. No matter how Alice starts,
+            Bob can make a move so that two identical rows of petals remain. Then Bob copies Alice's
+            moves in the other row.
+        </p>
+        <p>
+            Hence, Bob never runs out of moves and wins.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-58">
+        <h2>58. Game of chords</h2>
+        <p>
+            <strong>Question:</strong> Twenty points are placed around a circle. Alice and Bob take
+            turns joining two points with a line segment that does not cross a segment already drawn.
+            The player who cannot move loses. If Alice goes first, who has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> Alice has a winning strategy. She first draws a chord that
+            separates the remaining 18 points into two groups of 9.
+        </p>
+        <p>
+            The two sides are symmetric. After every Bob move on one side, Alice replies with the
+            symmetric move on the other side. Thus, Alice can always copy Bob's move and win.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-59">
+        <h2>59. Game of primes</h2>
+        <p>
+            <strong>Question:</strong> Alice and Bob play a game in which, on each turn, they must
+            name a prime number. Alice starts with 2. On each turn, a player can add a positive
+            integer to the current number to get another prime, but cannot add more than twice what
+            is necessary to reach the next prime. The current prime number is \(p\), and the next
+            prime is \(p'\). Who has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> Alice will win. Bob has to say 3 on his first move. Then
+            Alice can say either 5 or 7 on her second move.
+        </p>
+        <p>
+            If saying 7 is winning, Alice says 7 immediately. If saying 7 is losing, Alice says 5
+            immediately. If saying 5 is losing, Alice can force Bob to say 7 by saying 5 on her
+            second move.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-60">
+        <h2>60. Game of divisors II</h2>
+        <p>
+            <strong>Question:</strong> The numbers \(1,2,\ldots,2025\) are written on a board.
+            Alice and Bob take turns performing moves on the numbers. In one move, a player selects
+            an available number and erases it and all factors of that number that are not yet erased.
+            Which player has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> Alice has a winning strategy by strategy stealing. Suppose
+            the first player after removing 1 has a winning strategy. Then the original first player
+            could remove 2025 and all factors, and use the same winning reply structure. Therefore,
+            the first player has a winning strategy.
+        </p>
+        <p>
+            More concretely, Alice removes 2025 and all factors on her first move. If this position
+            is losing for Bob, Alice wins. If it is winning for Bob, Alice instead removes 1 and
+            adopts Bob's winning strategy. This strategy-stealing argument shows that Alice cannot
+            be the losing player.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-61">
+        <h2>61. Game of 300 marbles</h2>
+        <p>
+            <strong>Question:</strong> Alice and Bob play a game with a box containing 300 marbles.
+            They take turns, and on each turn a player can remove any number of marbles but no more
+            than half of the marbles currently in the box. The player who cannot make a move loses.
+            If Alice goes first, who has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> The losing states are
+            \[
+            2^k-1.
+            \]
+            Starting from 300, Alice wants to leave a losing state for Bob. Since
+            \[
+            300-45=255=2^8-1,
+            \]
+            Alice removes 45 marbles and leaves 255. Bob is then in a losing state. Alice wins.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-62">
+        <h2>62. Game of divisors II, 60</h2>
+        <p>
+            <strong>Question:</strong> The number 60 is written on a blackboard. Alice and Bob take
+            turns subtracting one of its divisors from the number on the board and replacing the
+            original number with the result. The player who is forced to write 0 loses. If Alice
+            goes first, who has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> Odd numbers are losing states. If 1 is written, the next
+            player is forced to write 0. If 3 is written, the next player is forced to write 2;
+            the other player writes 1 and the first player is forced to write 0.
+        </p>
+        <p>
+            Similarly, every odd number is a losing state because the available divisor subtraction
+            eventually forces a sequence ending at 0. Even numbers are winning states.
+        </p>
+        <p>
+            Since 60 is even, Alice has a winning strategy. She subtracts 1 from 60 and gives Bob
+            the odd losing state 59.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-63">
+        <h2>63. Game of three piles</h2>
+        <p>
+            <strong>Question:</strong> Alice and Bob play a game with three piles of stones containing
+            10, 15, and 20 stones. At each turn, a player chooses one pile with more than one stone
+            and divides it into two smaller piles. The player who cannot move loses. If Alice goes
+            first, who has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> No matter how a pile is divided, the number of piles increases
+            by exactly 1. Initially there are 3 piles. Finally, the total number of piles is
+            \[
+            10+15+20=45.
+            \]
+            Therefore, the game lasts exactly
+            \[
+            45-3=42
+            \]
+            moves.
+        </p>
+        <p>
+            Bob makes the even-numbered moves, so Bob makes the final move and wins.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-64">
+        <h2>64. Moving the piece</h2>
+        <p>
+            <strong>Question:</strong> Given a grid with 183 rows and 181 columns, Alice and Bob take
+            turns moving a piece to an adjacent square diagonally connected to its current square.
+            Once a square is visited, it cannot be visited again. The player who cannot move loses.
+            If Alice goes first, who has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> The grid has
+            \[
+            183\cdot181
+            \]
+            squares, which is odd. Ignore the starting square. The remaining squares can be paired
+            into same-color pairs.
+        </p>
+        <p>
+            A diagonal move changes the square color in the checkerboard pattern. Starting from a
+            white square, the move sequence alternates black, white, black, and so on. The second
+            player can always move to the paired square of the first player's move.
+        </p>
+        <p>
+            Therefore, Bob has a winning strategy.
+        </p>
+    </article>
+
+    <article class="card" id="brainteaser-65">
+        <h2>65. Game of moving king</h2>
+        <p>
+            <strong>Question:</strong> Alice and Bob play on an \(8\times8\) chessboard with a king
+            initially placed on the bottom-left square. On each turn, a player must move the king
+            either upwards, to the right, or diagonally upwards to the right. The game continues
+            until one player moves the king to the top-right square, winning the game. If Alice
+            goes first, who has a winning strategy?
+        </p>
+        <p>
+            <strong>Solution:</strong> Start from the end. The green squares below a losing state
+            are winning states because you can move the king to a red square from those squares.
+        </p>
+        <div class="king-diagram" id="kingDiagram1"></div>
+        <p>
+            So, the red squares below are losing states as you can only move the king to a green
+            square from these squares.
+        </p>
+        <div class="king-diagram" id="kingDiagram2"></div>
+        <p>
+            Similarly, update the board, incorporating the new winning states. The new green squares
+            are winning states as you can move the king to a red square from these squares.
+        </p>
+        <div class="king-diagram" id="kingDiagram3"></div>
+        <p>
+            Continuing this process, the green squares are winning states and the red squares are
+            losing states. The starting bottom-left square is a winning state, so Alice has a
+            winning strategy.
+        </p>
+        <script>
+            (function drawKingDiagrams() {
+                const patterns=[
+                    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1],
+                    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1],
+                    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+                ];
+                patterns.forEach((p,k)=>{
+                    const g=document.getElementById("kingDiagram"+(k+1));
+                    if(!g)return;
+                    g.innerHTML="";
+                    for(let i=0;i<64;i++){
+                        const c=document.createElement("span");
+                        c.className=p[i]===1?"green":p[i]===2?"red":"empty";
+                        if(k===0&&i===63)c.textContent="K";
+                        g.appendChild(c);
+                    }
+                });
+            })();
+        </script>
+    </article>
+
+    <article class="card" id="brainteaser-66">
+        <h2>66. Ant collision</h2>
+        <p>
+            <strong>Question:</strong> On a circle, several ants are placed. Each ant chooses
+            independently to move clockwise or anticlockwise at random. All ants move at the same
+            constant speed, completing one full circle in exactly 1 minute. When two ants collide,
+            they reverse directions and continue moving. If nine ants are placed at equal distances
+            around the circle and each ant randomly chooses its direction, what is the probability
+            that after one minute every ant is back at its original position? The ants are
+            distinguishable.
+        </p>
+    </article>
+
+    <article class="card" id="combinatorics-multiplication">
+        <h2>Multiplication Rule</h2>
+        <p>
+            <strong>Multiplication rule:</strong> If two tasks are completed successively, where
+            the first task can be completed in \(a\) ways and the second task can be completed in
+            \(b\) ways, the total number of ways to complete the two tasks is \(a\times b\).
+        </p>
+        <p>
+            <strong>Extended multiplication rule:</strong> If \(n\) tasks are completed
+            successively, where the first task can be completed in \(a_1\) ways, the second in
+            \(a_2\) ways, and so on, the total number of ways is
+            \[
+            a_1\times a_2\times\cdots\times a_n.
+            \]
+        </p>
+        <p>
+            The rule applies when the number of choices for a later task is unaffected by the
+            particular choice made for an earlier task. If the choices are dependent, count the
+            cases separately or use a conditional-counting method.
+        </p>
+    </article>
+
+    <article class="card" id="combinatorics-addition">
+        <h2>Addition Rule</h2>
+        <p>
+            <strong>Addition rule:</strong> If there are \(a\) ways to do task A and \(b\) ways
+            to do task B, and the tasks are mutually exclusive, the number of ways to do A or B is
+            \[
+            a+b.
+            \]
+        </p>
+        <p>
+            <strong>Extended addition rule:</strong> Suppose there are \(n\) tasks. The first task
+            can be completed in \(a_1\) ways, the second in \(a_2\) ways, and so on. If the tasks
+            are mutually exclusive, the number of ways to complete task 1 or task 2 or ... or task
+            \(n\) is
+            \[
+            a_1+a_2+\cdots+a_n.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="combinatorics-linear-permutations">
+        <h2>Linear Permutations</h2>
+        <p>
+            Permutations deal with arranging objects in a specific order. For example, arranging
+            three people labeled \(a,b,c\) gives
+            \[
+            abc,\ acb,\ bac,\ bca,\ cab,\ cba,
+            \]
+            so there are \(6\) permutations of three objects.
+        </p>
+        <h3>Factorial notation</h3>
+        <p>
+            Factorial of a non-negative integer \(n\) is the product of all positive integers less
+            than or equal to \(n\):
+            \[
+            n!=n(n-1)(n-2)\cdots1.
+            \]
+            For example,
+            \[
+            5!=5\cdot4\cdot3\cdot2\cdot1=120.
+            \]
+            By convention,
+            \[
+            0!=1.
+            \]
+        </p>
+        <h3>Permutations</h3>
+        <p>
+            A permutation is an arrangement of a set of objects in a specific order. If there are
+            \(n\) distinct objects, the number of permutations is
+            \[
+            n!.
+            \]
+        </p>
+        <h3>Permutations without repetition</h3>
+        <p>
+            The number of ways to arrange \(r\) objects from a set of \(n\) distinct objects, with
+            no object repeated, is
+            \[
+            P(n,r)=\frac{n!}{(n-r)!}.
+            \]
+            This is referred to as permutations of \(n\) distinct objects taken \(r\) at a time.
+        </p>
+        <h3>Permutations with repetition allowed</h3>
+        <p>
+            The number of ways to arrange \(r\) objects from a set of \(n\) distinct objects, where
+            objects can be repeated, is
+            \[
+            n^r.
+            \]
+            This is referred to as permutations of \(n\) distinct objects taken \(r\) at a time,
+            allowing repetitions.
+        </p>
+        <h3>Permutations of \(n\) objects where some objects are identical</h3>
+        <p>
+            For a set of \(n\) objects with \(p_1\) objects of one kind, \(p_2\) objects of a second
+            kind, and so on until \(p_k\) objects of the \(k\)-th kind, the number of permutations
+            of the \(n\) objects is
+            \[
+            \frac{n!}{p_1!p_2!\cdots p_k!}.
+            \]
+            Here \(p_1+p_2+\cdots+p_k=n\).
+        </p>
+        <p>
+            In this case, we are considering permutations of all \(n\) objects, unlike the earlier
+            permutations of \(r\) objects where \(r&lt;n\). The above formula may be confusing, so
+            consider a simple example to clarify.
+        </p>
+    </article>
+
+    <article class="card" id="combinatorics-circular-permutations">
+        <h2>Circular Permutations</h2>
+        <p>
+            Circular permutations arrange objects around a circle. Rotations of the same circular
+            arrangement are considered identical. For example, arranging \(A,B,C\) around a circle
+            gives the same circular permutation under rotation.
+        </p>
+        <p>
+            Starting with \(n!\) linear permutations, each circular arrangement is counted \(n\)
+            times by rotations. Therefore, the number of circular permutations of \(n\) distinct
+            objects is
+            \[
+            P_{\rm circular}(n)=\frac{n!}{n}=(n-1)!.
+            \]
+        </p>
+        <h3>Circular permutations where flips are indistinguishable</h3>
+        <p>
+            If the objects are arranged on a necklace or circle and rotations and flips are
+            indistinguishable, a circular arrangement and its flipped arrangement are the same.
+            The number of circular permutations where flips are indistinguishable is
+            \[
+            \frac{(n-1)!}{2}.
+            \]
+            This formula divides the total circular permutations by 2 to account for the two
+            indistinguishable directions of rotation/reflection.
+        </p>
+    </article>
+
+    <article class="card" id="combinatorics-combinations">
+        <h2>Combinations</h2>
+        <p>
+            Combinations focus on the selection of objects rather than their arrangement. The
+            combinations of the letters \(A,B,C\) taken two at a time are \(AB,AC,BC\). The order
+            is irrelevant, so \(AB=BA\).
+        </p>
+        <h3>Formula for combinations</h3>
+        <p>
+            The number of combinations of \(r\) objects chosen from a set of \(n\) distinct objects
+            is
+            \[
+            \binom nr=\frac{n!}{r!(n-r)!}.
+            \]
+        </p>
+        <h3>Basic properties of combinations</h3>
+        <p>
+            \[
+            \binom n0=\binom nn=1,
+            \qquad
+            \binom nr=\binom n{n-r}.
+            \]
+            The value \(\binom nr\) is maximized when
+            \[
+            r=\left\lfloor\frac n2\right\rfloor
+            \quad\text{or}\quad
+            r=\left\lceil\frac n2\right\rceil.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="combinatorics-identities">
+        <h2>Combinatorial Identities</h2>
+        <p>
+            Combinatorial identities are mathematical equations that express relationships between
+            combinatorial quantities, often involving combinations.
+        </p>
+        <h3>Pascal's Identity</h3>
+        <p>
+            Pascal's identity states that
+            \[
+            \binom nr=\binom{n-1}{r-1}+\binom{n-1}{r}.
+            \]
+        </p>
+        <h3>Hockey-stick Identity</h3>
+        <p>
+            The Hockey-stick identity states that
+            \[
+            \sum_{k=r}^{n}\binom kr=\binom{n+1}{r+1}.
+            \]
+        </p>
+        <h3>Vandermonde's Identity</h3>
+        <p>
+            Vandermonde's identity states that
+            \[
+            \sum_{k=0}^{r}\binom mk\binom n{r-k}=\binom{m+n}{r}.
+            \]
+        </p>
+    </article>
+
+    <article class="card" id="combinatorics-binomial-theorem">
+        <h2>Binomial Theorem</h2>
+        <p>
+            The Binomial Theorem helps to find the expanded value of the algebraic expression
+            of the form \((x+y)^n\).
+        </p>
+        <p>
+            The Binomial Theorem states that for any integer \(n\):
+            \[
+            (x+y)^n=
+            \binom n0x^ny^0+
+            \binom n1x^{n-1}y+
+            \binom n2x^{n-2}y^2+\cdots+
+            \binom nnx^0y^n.
+            \]
+        </p>
+        <p>
+            This can be expressed as
+            \[
+            (x+y)^n=\sum_{k=0}^{n}\binom nkx^{n-k}y^k.
+            \]
+            Here, \(\binom nk\) is known as the binomial coefficient of \(x^{n-k}y^k\).
+        </p>
+
+        <h3>Properties of Binomial Coefficients</h3>
+        <h4>(i)</h4>
+        <p>
+            \[
+            \binom n0+\binom n1+\binom n2+\cdots+\binom nn=2^n.
+            \]
+            This expression can be derived using the binomial expansion of \((1+1)^n\).
+            Using the binomial theorem:
+            \[
+            (1+1)^n=
+            \binom n0 1^n+
+            \binom n1 1^{n-1}1+
+            \binom n2 1^{n-2}1^2+\cdots+
+            \binom nn 1^n,
+            \]
+            which simplifies to
+            \[
+            2^n=\binom n0+\binom n1+\binom n2+\cdots+\binom nn.
+            \]
+        </p>
+        <p>
+            Another way to think about it is that
+            \[
+            \binom n0+\binom n1+\binom n2+\cdots+\binom nn
+            \]
+            represents the total number of subsets of a set of size \(n\). For example,
+            \(\binom n0\) represents the number of subsets of size 0, \(\binom n1\) represents
+            the number of subsets of size 1, and \(\binom n2\) represents the number of subsets
+            of size 2.
+        </p>
+        <p>
+            Now we can count the total number of subsets of a set of size \(n\) as follows:
+            for each of the \(n\) elements, you have 2 choices—you either include it in the subset
+            or exclude it. Using the multiplication rule, the total number of subsets is
+            \[
+            2\times2\times\cdots\times2\;(n\text{ times})=2^n.
+            \]
+            Since both methods count the same number of subsets,
+            \[
+            \binom n0+\binom n1+\binom n2+\cdots+\binom nn=2^n.
+            \]
+        </p>
+
+        <h4>(ii)</h4>
+        <p>
+            \[
+            \binom n0-\binom n1+\binom n2-\cdots+(-1)^n\binom nn=0.
+            \]
+            This means that the sum of the coefficients in odd positions equals the sum of the
+            binomial coefficients in even positions. Since their total sum is \(2^n\), each side
+            sums to \(2^{n-1}\).
+        </p>
+        <p>
+            The above can be proved using the binomial expansion of \((1-1)^n\).
+        </p>
+
+        <h4>(iii)</h4>
+        <p>
+            \[
+            \binom n1+2\binom n2+3\binom n3+\cdots+n\binom nn=n2^{n-1}.
+            \]
+            We can prove the above as follows:
+        </p>
+        <p>
+            Let
+            \[
+            (1+x)^n=\binom n0+\binom n1x+\binom n2x^2+\cdots+\binom nnx^n.
+            \]
+            Differentiate both sides with respect to \(x\):
+            \[
+            n(1+x)^{n-1}
+            =
+            \binom n1+2\binom n2x+3\binom n3x^2+\cdots+n\binom nnx^{n-1}.
+            \]
+            Now substitute \(x=1\):
+            \[
+            n2^{n-1}
+            =
+            \binom n1+2\binom n2+3\binom n3+\cdots+n\binom nn.
+            \]
+            Thus,
+            \[
+            \binom n1+2\binom n2+3\binom n3+\cdots+n\binom nn=n2^{n-1}.
+            \]
+        </p>
     </article>
 
     <script>
@@ -1821,6 +3738,7 @@
 
         (function wrapSolutions() {
             document.querySelectorAll("article.card").forEach(function (card) {
+                if (card.id === "brainteaser-66") return;
                 let question = null;
                 const directChildren = Array.from(card.children);
 
